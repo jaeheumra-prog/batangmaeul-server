@@ -2,7 +2,7 @@
 
 근거는 개발 로그의 5쪽(개인 기본안), 6쪽(10개 테이블 ERD) 및 Phase 1 인계문이다. 12/11에 받은 바탕화면마을_DB.sql의 PostgreSQL 초안과 서버 연동 명세를 대조했다. 그림에 없는 복합 키·삭제 규칙의 실제 존재 여부는 SQL 대조가 필요하다.
 
-## 적용된 스키마 · revision 0008
+## 적용된 스키마 · revision 0009
 
 0008은 팀 정원과 회의 URL, 고정 집 번호, 상태 시작·종료, 과제 모드, 마지막 신호를 추가한다. 기존 집 번호는 팀별 가입 순서로 복원한다. tblschedules는 팀·작성자 복합 FK와 요청 UUID 중복 방지를 사용한다. tbltogether는 팀별 한 행이며 tblbulbs는 (team_id, slot_start)로 중복을 막는다. 원본 SQL의 tblSTATUS_LOG는 앱 로컬 기록으로 유지한다.
 
@@ -12,6 +12,7 @@
 | username | VARCHAR(50), NOT NULL, lower(username)에 고유 인덱스 |
 | password_hash | VARCHAR(255), NOT NULL |
 | is_active | BOOLEAN, NOT NULL, DEFAULT true |
+| is_admin | BOOLEAN, NOT NULL, DEFAULT false. 앱 관리자 여부이며 서버에서만 지정한다. |
 | created_at | TIMESTAMPTZ, NOT NULL, DEFAULT now() |
 
 계정은 로그인 주체이며 팀에서 사용할 이름과 색상은 6쪽의 tblmembers에 둔다는 초안이다. 5쪽의 display_name은 6쪽의 member_name과 의미가 겹쳐 이번 계정 테이블에서 보류했다. 로그인과 고유 인덱스 모두 PostgreSQL lower()를 사용한다. 0001에 대소문자만 다른 계정이 있으면 0002는 트랜잭션을 중단하고 기존 계정을 보존한다. 이 경우 계정 소유자 확인 후 충돌을 해결하고 재적용한다.

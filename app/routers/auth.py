@@ -39,3 +39,10 @@ def login(body: LoginBody, db: Database, response: Response):
 )
 def me(user: CurrentUser):
     return user
+
+
+@router.get("/admin/me", response_model=UserInfo, responses={403: {"model": AuthError}})
+def admin_me(user: CurrentUser):
+    if not user.is_admin:
+        raise HTTPException(403, detail="admin_required")
+    return user

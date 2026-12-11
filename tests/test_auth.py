@@ -23,7 +23,7 @@ PASSWORD = "a disposable test passphrase"
 def test_account_flow(api):
     client, engine = api
     data = {"username": "ForestElf", "password": PASSWORD}
-    created = client.post(REGISTER, json=data)
+    created = client.post(REGISTER, json={**data, "is_admin": True})
     assert created.status_code == 201
     profile = created.json()
     assert set(profile) == {"user_id", "username", "created_at"}
@@ -40,12 +40,18 @@ def test_account_flow(api):
     headers = {"Authorization": "Bearer " + token["access_token"]}
     me = client.get(ME, headers=headers)
     assert me.status_code == 200 and me.json() == profile
+    assert client.get("/api/v1/admin/me", headers=headers).status_code == 403
     with Session(engine) as session:
         user = session.get(User, profile["user_id"])
         assert user.password_hash.startswith("$argon2id$") and PASSWORD not in user.password_hash
+        user.is_admin = True
+        session.commit()
+        admin = client.get("/api/v1/admin/me", headers=headers)
+        assert admin.status_code == 200 and admin.json() == profile
         user.is_active = False
         session.commit()
     assert client.get(ME, headers=headers).status_code == 401
+    assert client.get("/api/v1/admin/me", headers=headers).status_code == 401
     assert client.post(LOGIN, json=data).status_code == 401
 
 
