@@ -11,6 +11,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.database import engine
 from app.routers.village import router as village_router
 from app.routers.auth import router as auth_router
+from app.routers.release import router as release_router
 from app.routers.notice import router as notice_router
 from app.routers.mail import router as mail_router
 from app.routers.parcel import router as parcel_router
@@ -31,6 +32,7 @@ app = FastAPI(
 
 app.include_router(village_router)
 app.include_router(auth_router)
+app.include_router(release_router)
 app.include_router(team_router)
 app.include_router(status_router)
 app.include_router(mail_router)

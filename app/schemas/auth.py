@@ -33,6 +33,7 @@ class UserInfo(BaseModel):
 
 
 class AccessToken(BaseModel):
+    is_admin: bool
     access_token: str
     token_type: str = "bearer"
     expires_in: int

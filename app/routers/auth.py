@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, Response
 
 from app.core.security import issue_token
-from app.dependencies import CurrentUser, Database
+from app.dependencies import AdminUser, CurrentUser, Database
 from app.schemas.auth import AccessToken, AuthError, LoginBody, RegisterBody, UserInfo
 from app.services import auth
 
@@ -30,7 +30,7 @@ def login(body: LoginBody, db: Database, response: Response):
         raise HTTPException(401, detail="invalid_credentials", headers={"WWW-Authenticate": "Bearer"})
     token, lifetime = issue_token(user.user_id)
     response.headers["Cache-Control"] = "no-store"
-    return AccessToken(access_token=token, expires_in=lifetime)
+    return AccessToken(access_token=token, expires_in=lifetime, is_admin=user.is_admin)
 
 
 @router.get(
@@ -42,7 +42,5 @@ def me(user: CurrentUser):
 
 
 @router.get("/admin/me", response_model=UserInfo, responses={403: {"model": AuthError}})
-def admin_me(user: CurrentUser):
-    if not user.is_admin:
-        raise HTTPException(403, detail="admin_required")
+def admin_me(user: AdminUser):
     return user

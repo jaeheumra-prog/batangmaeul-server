@@ -31,6 +31,15 @@ def current_user(credentials: Bearer, db: Database):
 
 CurrentUser = Annotated[User, Depends(current_user)]
 
+
+def require_admin(user: CurrentUser) -> User:
+    if not user.is_admin:
+        raise HTTPException(403, detail="admin_required")
+    return user
+
+
+AdminUser = Annotated[User, Depends(require_admin)]
+
 TeamId = Annotated[int, Path(ge=1, le=2147483647)]
 
 

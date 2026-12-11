@@ -48,6 +48,10 @@ curl -fsS http://127.0.0.1:18080/health/db
 
 ## 개발 문서
 
+### 관리자 Windows 업데이트
+
+앱 관리자는 `POST /api/v1/admin/windows-release`로 배포를 요청하고 같은 주소의 GET으로 상태를 확인한다. 지정 Windows PC의 현재 사용자 작업 `BatangMaeul Windows Release`가 1분 간격으로 `packaging/poll-release.ps1`을 실행한다. 작업 PC에는 프로젝트 버전의 Unity, Inno Setup 6, Git, GitHub CLI의 릴리스 게시 권한과 현재 Windows 사용자로 암호화한 앱 관리자 자격 증명이 필요하다. 빌드는 사용자의 작업 폴더와 별도인 임시 clone에서 실행된다. 실패 로그는 `%LOCALAPPDATA%\BatangMaeul\ReleaseWork\request-번호.log`에서 확인한다.
+
 [요구사항](docs/REQUIREMENTS.md) · [아키텍처](docs/ARCHITECTURE.md) · [ERD와 제약조건](docs/ERD.md) · [API](docs/API_SPEC.md) · [테스트 및 실행 결과](docs/TEST_PLAN.md)
 
 [Unity 쪽지·엽서 연동 안내](docs/UNITY_MAIL.md)
