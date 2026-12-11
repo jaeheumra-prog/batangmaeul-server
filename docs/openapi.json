@@ -2061,7 +2061,6 @@
           },
           "password": {
             "type": "string",
-            "maxLength": 128,
             "minLength": 1,
             "format": "password",
             "title": "Password",
@@ -2398,8 +2397,7 @@
           },
           "password": {
             "type": "string",
-            "maxLength": 128,
-            "minLength": 15,
+            "minLength": 1,
             "format": "password",
             "title": "Password",
             "writeOnly": true

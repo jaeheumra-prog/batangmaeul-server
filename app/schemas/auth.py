@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
 
 class LoginBody(BaseModel):
     username: str = Field(min_length=1, max_length=50)
-    password: SecretStr = Field(min_length=1, max_length=128)
+    password: SecretStr = Field(min_length=1)
 
     @field_validator("username")
     @classmethod
@@ -22,7 +22,7 @@ class LoginBody(BaseModel):
 
 
 class RegisterBody(LoginBody):
-    password: SecretStr = Field(min_length=15, max_length=128)
+    pass
 
 
 class UserInfo(BaseModel):

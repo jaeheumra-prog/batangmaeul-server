@@ -51,7 +51,9 @@ def test_account_flow(api):
 
 def test_invalid_input_and_sessions(api):
     client, _ = api
-    for body in [{"username": "Elf", "password": "xT7#probe"}, {"username": "bad name", "password": PASSWORD}]:
+    for endpoint in (REGISTER, LOGIN):
+        assert client.post(endpoint, json={"username": "Elf", "password": ""}).status_code == 422
+    for body in [{"username": "", "password": "xT7#probe"}, {"username": "bad name", "password": PASSWORD}]:
         result = client.post(REGISTER, json=body)
         assert result.status_code == 422 and body["password"] not in result.text
     now = datetime.now(timezone.utc)
@@ -63,6 +65,15 @@ def test_invalid_input_and_sessions(api):
     for headers in [{}, {"Authorization": "Bearer " + expired}, {"Authorization": "Bearer " + other_signature}]:
         result = client.get(ME, headers=headers)
         assert result.status_code == 401 and result.json() == {"detail": "invalid_token"}
+
+
+@pytest.mark.parametrize("password", ["가", "비" * 256])
+def test_password_lengths(api, password):
+    client, _ = api
+    body = {"username": "LengthTest", "password": password}
+    assert client.post(REGISTER, json=body).status_code == 201
+    assert client.post(LOGIN, json=body).status_code == 200
+    assert client.post(LOGIN, json={**body, "password": password + "!"}).status_code == 401
 
 
 def test_simultaneous_registrations(api):
