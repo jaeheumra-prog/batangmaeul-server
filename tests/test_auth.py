@@ -55,6 +55,30 @@ def test_account_flow(api):
     assert client.post(LOGIN, json=data).status_code == 401
 
 
+def test_renewable_session(api):
+    client, engine = api
+    credentials = {"username": "ReturningElf", "password": PASSWORD}
+    client.post(REGISTER, json=credentials).raise_for_status()
+    assert "refresh_token" not in client.post(LOGIN, json=credentials).json()
+    session = client.post(LOGIN, json=dict(credentials, renewable=True)).json()
+    refresh_path = "/api/v1/auth/refresh"
+    refresh_body = {"refresh_token": session["refresh_token"]}
+    assert client.get(ME, headers={"Authorization": "Bearer " + session["refresh_token"]}).status_code == 401
+    assert client.post(refresh_path, json={"refresh_token": session["access_token"]}).status_code == 401
+    renewed = client.post(refresh_path, json=refresh_body)
+    assert renewed.status_code == 200 and renewed.headers["Cache-Control"] == "no-store"
+    assert "refresh_token" not in renewed.json()
+    assert client.get(ME, headers={"Authorization": "Bearer " + renewed.json()["access_token"]}).status_code == 200
+    claims = jwt.decode(session["refresh_token"], options={"verify_signature": False})
+    claims["exp"] = datetime.now(timezone.utc) - timedelta(seconds=1)
+    expired = jwt.encode(claims, settings.jwt_secret.get_secret_value(), algorithm="HS256")
+    assert client.post(refresh_path, json={"refresh_token": expired}).status_code == 401
+    with Session(engine) as db:
+        db.scalar(select(User).where(User.username == credentials["username"])).is_active = False
+        db.commit()
+    assert client.post(refresh_path, json=refresh_body).status_code == 401
+
+
 def test_invalid_input_and_sessions(api):
     client, _ = api
     for endpoint in (REGISTER, LOGIN):

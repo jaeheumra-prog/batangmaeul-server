@@ -25,6 +25,14 @@ class RegisterBody(LoginBody):
     pass
 
 
+class SessionLogin(LoginBody):
+    renewable: bool = False
+
+
+class RefreshBody(BaseModel):
+    refresh_token: SecretStr = Field(min_length=1, max_length=2048)
+
+
 class UserInfo(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     user_id: int
@@ -37,6 +45,7 @@ class AccessToken(BaseModel):
     access_token: str
     token_type: str = "bearer"
     expires_in: int
+    refresh_token: str | None = None
 
 
 class AuthError(BaseModel):

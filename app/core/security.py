@@ -11,6 +11,7 @@ from app.config import settings
 hasher = PasswordHasher()
 dummy_hash = hasher.hash(token_urlsafe(32))
 ISSUER = "elf-village"
+REFRESH_AUDIENCE = "elf-village-session-renewal"
 
 
 def verify_password(digest: str, password: str) -> bool:
@@ -28,10 +29,17 @@ def issue_token(user_id: int) -> tuple[str, int]:
     return token, int(lifetime.total_seconds())
 
 
-def token_user_id(token: str) -> int:
+def issue_refresh_token(user_id: int) -> str:
+    now = datetime.now(timezone.utc)
+    claims = {"sub": str(user_id), "iss": ISSUER, "aud": REFRESH_AUDIENCE,
+              "iat": now, "exp": now + timedelta(days=7), "jti": token_urlsafe(24)}
+    return jwt.encode(claims, settings.jwt_secret.get_secret_value(), algorithm="HS256")
+
+
+def token_user_id(token: str, *, audience: str | None = None) -> int:
     claims = jwt.decode(
         token, settings.jwt_secret.get_secret_value(), algorithms=["HS256"], issuer=ISSUER,
-        options={"require": ["sub", "iss", "iat", "exp"]},
+        audience=audience, options={"require": ["sub", "iss", "iat", "exp"]},
     )
     subject = claims["sub"]
     if not isinstance(subject, str) or not subject.isascii() or not subject.isdecimal() or len(subject) > 10:
