@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>옆집 엘프 · 웹 QA</title><link rel="stylesheet" href="style.css"><script type="module" src="qa.js"></script></head>
+<body><header><strong>옆집 엘프</strong><span>개발 도구 / 웹 QA</span><a href="/docs" target="_blank" rel="noopener">API 명세 ↗</a></header>
+<main><section class="hero"><div><h1>브라우저 통합 QA</h1><p>독립된 세 계정으로 팀, 실시간 상태, 우편, 파일 전송과 공지을 확인합니다.</p></div>
+<button id="run">검증 시작 <span>↗</span></button></section>
+<div class="layout"><section class="panel"><div class="heading"><h2>검증 시나리오</h2><output id="count" aria-live="polite">실행 전</output></div><ol id="checks"></ol></section>
+<aside><section class="panel"><div class="heading"><h2>참여 계정</h2></div><div id="people"></div></section>
+<section class="panel info"><h2>실행 환경</h2><dl><dt>서버</dt><dd>로컬 · 8010</dd><dt>DB</dt><dd>elf_village_webqa</dd></dl><p>한 번 실행하면 계정 3개와 약 50 MB의 테스트 파일이 생성됩니다. 파일은 7일 보관합니다.</p></section></aside></div>
+<p id="summary" role="status"></p></main></body></html>
