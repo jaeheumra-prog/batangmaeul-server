@@ -60,6 +60,38 @@ def test_village_state_and_permissions(village, tmp_path, monkeypatch):
     assert client.put(base+"/together",headers=bob,json=progress).is_success
 
 
+def test_member_look(village):
+    client, _, alice, bob, _, forest, lake, ids = village
+    base = f"/api/v1/teams/{forest['team_id']}"
+    path = base + "/members/me/look"
+
+    def looks():
+        members = client.get(base + "/state", headers=bob).json()["members"]
+        return {m["id"]: (m["elf_kind"], m["elf_color"]) for m in members}
+
+    assert set(looks().values()) == {(None, None)}
+    for kind, color in [("hood", 0), ("stripe", 3), ("santa", 7)]:
+        selection = {"elf_kind": kind, "elf_color": color}
+        assert client.put(path, headers=alice, json=selection).status_code == 200
+        assert looks()[ids["Alice"]] == (kind, color)
+    for invalid in [
+        {"elf_kind": "unknown"}, {"elf_kind": " hood "}, {"elf_kind": None},
+        {"elf_color": -1}, {"elf_color": 8}, {"elf_color": True}, {"elf_color": "1"},
+        {"elf_color": 1.0}, {"elf_color": None}, {"member_id": ids["Bob"]},
+    ]:
+        assert client.put(path, headers=alice, json=selection | invalid).status_code == 422
+    for field in selection:
+        assert client.put(path, headers=alice, json={field: selection[field]}).status_code == 422
+    assert looks()[ids["Bob"]] == (None, None)
+    assert client.put(path, headers=bob, json=selection).status_code == 200
+    assert looks()[ids["Alice"]] == looks()[ids["Bob"]] == ("santa", 7)
+    assert client.put(path, json=selection).status_code == 401
+    other = f"/api/v1/teams/{lake['team_id']}"
+    assert client.put(other + "/members/me/look", headers=alice, json=selection).status_code == 404
+    own = client.get(other + "/state", headers=bob).json()["members"][0]
+    assert own["elf_kind"] is None and own["elf_color"] is None
+
+
 def test_capacity_join_retries(api):
     client, _ = api
     a,b,c = [account(client,n) for n in ("one","two","three")]

@@ -7,7 +7,7 @@ SELECT jsonb_build_object(
     'team', jsonb_build_object('id', t.team_id, 'name', t.team_name, 'size', t.size, 'meeting_url', t.meeting_url),
     'members', (SELECT jsonb_agg(to_jsonb(m) ORDER BY slot) FROM (
         SELECT member_id AS id, member_name AS name, slot, coalesce(status_code, 'away') AS status,
-               status_since, status_until, focus_mode, last_seen,
+               status_since, status_until, focus_mode, last_seen, elf_kind, elf_color,
                (SELECT count(*) FROM tblmail WHERE to_member_id = member_id AND read_at IS NULL) AS unread
         FROM tblmembers WHERE team_id = t.team_id) m),
     'my_mail', coalesce((SELECT jsonb_agg(to_jsonb(m) ORDER BY id) FROM (

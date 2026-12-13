@@ -1,13 +1,13 @@
 from datetime import timedelta
 
 from fastapi import APIRouter, HTTPException, Response
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 
 from app.dependencies import Database, MyMember
 from app.models import Member, Team
 from app.models.village import Bulb, Schedule, Together
-from app.schemas.village import BulbInput, Focus, Progress, ScheduleInput
+from app.schemas.village import BulbInput, Focus, MemberLook, Progress, ScheduleInput
 from app.services.village import STATE
 
 router = APIRouter(prefix="/api/v1/teams/{team_id}", tags=["Village"])
@@ -22,6 +22,14 @@ def state(member: MyMember, db: Database, response: Response):
 @router.put("/members/me/seen")
 def seen(member: MyMember, db: Database):
     member.last_seen = func.now()
+    db.commit()
+    return {"ok": True}
+
+
+@router.put("/members/me/look")
+def save_look(body: MemberLook, member: MyMember, db: Database):
+    db.execute(update(Member).where(Member.member_id == member.member_id)
+               .values(elf_kind=body.elf_kind, elf_color=body.elf_color))
     db.commit()
     return {"ok": True}
 

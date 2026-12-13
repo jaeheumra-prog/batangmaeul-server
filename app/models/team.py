@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, String, UniqueConstraint, func
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -24,6 +24,8 @@ class Member(Base):
         UniqueConstraint("team_id", "slot", name="uq_member_slot"),
         UniqueConstraint("team_id", "user_id", name="uq_member_team_user"),
         UniqueConstraint("team_id", "member_id", name="uq_member_team_member"),
+        CheckConstraint("elf_kind IN ('santa', 'stripe', 'hood')", name="ck_member_elf_kind"),
+        CheckConstraint("elf_color BETWEEN 0 AND 7", name="ck_member_elf_color"),
     )
 
     member_id: Mapped[int] = mapped_column(primary_key=True)
@@ -36,3 +38,5 @@ class Member(Base):
     status_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_seen: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     member_name: Mapped[str] = mapped_column(String(50))
+    elf_kind: Mapped[str | None] = mapped_column(String(6))
+    elf_color: Mapped[int | None]

@@ -1893,6 +1893,63 @@
           }
         }
       }
+    },
+    "/api/v1/teams/{team_id}/members/me/look": {
+      "put": {
+        "tags": [
+          "Village"
+        ],
+        "summary": "Save Look",
+        "operationId": "save_look_api_v1_teams__team_id__members_me_look_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MemberLook"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2728,6 +2785,32 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "MemberLook": {
+        "properties": {
+          "elf_kind": {
+            "type": "string",
+            "enum": [
+              "santa",
+              "stripe",
+              "hood"
+            ],
+            "title": "Elf Kind"
+          },
+          "elf_color": {
+            "type": "integer",
+            "maximum": 7.0,
+            "minimum": 0.0,
+            "title": "Elf Color"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "elf_kind",
+          "elf_color"
+        ],
+        "title": "MemberLook"
       }
     },
     "securitySchemes": {

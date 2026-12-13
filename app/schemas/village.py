@@ -12,6 +12,11 @@ class Focus(Input):
     on: bool
 
 
+class MemberLook(Input):
+    elf_kind: Literal["santa", "stripe", "hood"]
+    elf_color: int = Field(strict=True, ge=0, le=7)
+
+
 class ScheduleInput(Input):
     request_id: UUID
     kind: Literal["deadline", "meeting"]

@@ -14,6 +14,7 @@
 | 상태·종료 시각 | PUT /members/me/status | status_code, status_until(시간대 포함 또는 null) |
 | 앱 신호 | PUT /members/me/seen | 60초마다, 120초 넘으면 꺼짐 |
 | 과제 모드 | PUT /members/me/focus | on |
+| 엘프 꾸미기 | PUT /members/me/look | `{"elf_kind":"hood","elf_color":7}`. 종류는 santa, stripe, hood 중 하나, 색은 0~7 정수. 미선택 팀원은 /state의 members 배열에서 두 값 모두 null |
 | 쪽지·엽서와 읽음 | POST /mail, PUT /mail/{id}/read | client_request_id, to_member_id, mail_kind, body_text(100자) |
 | 공지와 확인 | POST /notices, PUT /notices/{id}/check | client_request_id, body_text(100자). 작성자는 자동 확인 |
 | 일정 | POST /schedules | request_id(UUID), kind, title, start_at, duration_min. 마감 0, 회의 1 이상 |
