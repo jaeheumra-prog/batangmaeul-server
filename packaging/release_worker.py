@@ -68,7 +68,7 @@ def publish(sha, tag, previous, files):
             raise RuntimeError("Release version already in use")
     else:
         run(GH, "release", "create", tag, "--repo", REPO, "--target", sha, "--draft",
-            "--title", f"바탕화면 마을 {tag}", "--notes", notes)
+            "--title", f"옆집엘프 {tag}", "--notes", notes)
     run(GH, "release", "upload", tag, *files, "--repo", REPO, "--clobber", timeout=900)
     assets = json.loads(run(GH, "release", "view", tag, "--repo", REPO, "--json", "assets"))["assets"]
     for path in files:
