@@ -39,14 +39,14 @@ with sync_playwright() as pw:
     expect(receiver.locator("#presence")).to_contain_text(accounts[0][0])
     for device, kind in (("audio","microphone"), ("video","camera"), ("screen","screen_share")):
         sender.locator("#" + device).click()
-        tile = receiver.locator("figure").filter(has_text=kind)
+        tile = receiver.locator(f"figure[data-source='{kind}']")
         expect(tile).to_have_count(1, timeout=15000)
         media = tile.locator("video" if device != "audio" else "audio")
         # Wait for actual decoding/playback beyond signaling or DOM attachment.
         media.evaluate("(m) => new Promise((res,rej)=>{const end=Date.now()+12000; const t=setInterval(()=>{if(m.currentTime>0.2 && (!('videoWidth' in m)||m.videoWidth>0)){clearInterval(t);res()}else if(Date.now()>end){clearInterval(t);rej(Error('no decoded media'))}},100)})")
         print(kind, "received")
     sender.locator("#screen").click()
-    expect(receiver.locator("figure").filter(has_text="screen_share")).to_have_count(0)
+    expect(receiver.locator("figure[data-source='screen_share']")).to_have_count(0)
     sender.locator("#leave").click()
     expect(receiver.locator("#presence")).not_to_contain_text(accounts[0][0])
     expect(receiver.locator("#tracks figure")).to_have_count(0)

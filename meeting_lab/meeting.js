@@ -30,19 +30,25 @@ function controls() {
     $('audio').textContent = p?.isMicrophoneEnabled ? '마이크 끄기' : '마이크 켜기';
     $('video').textContent = p?.isCameraEnabled ? '카메라 끄기' : '카메라 켜기';
     $('screen').textContent = p?.isScreenShareEnabled ? '공유 중지' : '화면 공유';
-    $('presence').textContent = connected ? '참가 중 · ' + [p, ...room.remoteParticipants.values()].map(v => v.name).join(', ') : '';
+    $('room-state').textContent = connected ? '회의 중' : room ? '연결 중…' : '입장 전';
+    for (const [id, on] of [['audio', p?.isMicrophoneEnabled], ['video', p?.isCameraEnabled], ['screen', p?.isScreenShareEnabled]]) {
+        $(id).setAttribute('aria-pressed', String(Boolean(on)));
+    }
+    $('presence').textContent = connected ? '참가 중 · ' + [p, ...room.remoteParticipants.values()].map(v => v.name).join(', ') : '회의에 참가하면 마이크와 카메라를 켤 수 있어요.';
 }
 function attach(track, pub, participant) {
     if (participant.isLocal && track.kind === 'audio') return;
     const tile = document.createElement('figure');
     tile.id = 'track-' + pub.trackSid;
+    tile.dataset.source = pub.source;
     if ($(tile.id)) return;
     const media = track.attach();
     media.autoplay = true;
     media.playsInline = true;
     media.muted = participant.isLocal;
     const caption = document.createElement('figcaption');
-    caption.textContent = participant.name + ' · ' + pub.source;
+    const labels = {camera:'카메라', microphone:'마이크', screen_share:'공유 화면', screen_share_audio:'공유 소리'};
+    caption.textContent = participant.name + ' · ' + (labels[pub.source] || '통화');
     tile.append(media, caption);
     $('tracks').append(tile);
 }
@@ -69,13 +75,16 @@ async function showWorkspace() {
     $('teams').replaceChildren(...teams.map(t => new Option(t.team_name, t.team_id)));
     const preferred = new URLSearchParams(location.search).get('team');
     if (teams.some(t => String(t.team_id) === preferred)) $('teams').value = preferred;
+    $('village-picker').hidden = false;
     $('workspace').hidden = false;
     $('login').hidden = true;
     await changeTeam();
 }
 const embedded = new URLSearchParams(location.search).get("panel") === "1" && window.chrome?.webview;
 if (embedded) {
-    document.documentElement.classList.add("app-panel");
+    $('close-panel').hidden = false;
+    $('close-panel').onclick = () => window.chrome.webview.postMessage('close-panel');
+    window.chrome.webview.postMessage('panel-ready');
     window.chrome.webview.addEventListener("message", async ({data}) => {
         if (typeof data !== "string" || token) return;
         token = data;
