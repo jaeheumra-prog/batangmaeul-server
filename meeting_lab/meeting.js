@@ -63,10 +63,7 @@ async function changeTeam() {
         $('settings').hidden = false;
     }
 }
-action('login', async () => {
-    const auth = await api('/api/v1/auth/login','POST',{username:$('username').value,password:$('password').value});
-    token = auth.access_token;
-    $('password').value = '';
+async function showWorkspace() {
     teams = await api('/api/v1/teams');
     if (!teams.length) throw Error('실험용 앱에서 마을을 만들거나 참가하세요.');
     $('teams').replaceChildren(...teams.map(t => new Option(t.team_name, t.team_id)));
@@ -75,6 +72,22 @@ action('login', async () => {
     $('workspace').hidden = false;
     $('login').hidden = true;
     await changeTeam();
+}
+const embedded = new URLSearchParams(location.search).get("panel") === "1" && window.chrome?.webview;
+if (embedded) {
+    document.documentElement.classList.add("app-panel");
+    window.chrome.webview.addEventListener("message", async ({data}) => {
+        if (typeof data !== "string" || token) return;
+        token = data;
+        try { await showWorkspace(); }
+        catch { token = null; $('status').textContent = '세션을 확인할 수 없어요. 다시 로그인하세요.'; }
+    });
+}
+action('login', async () => {
+    const auth = await api('/api/v1/auth/login','POST',{username:$('username').value,password:$('password').value});
+    token = auth.access_token;
+    $('password').value = '';
+    await showWorkspace();
 },'submit');
 action('teams', changeTeam, 'change');
 action('save', async () => {

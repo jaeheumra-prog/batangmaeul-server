@@ -1,1 +1,10 @@
 *{box-sizing:border-box}body{margin:0;background:#eff3ec;color:#23382e;font:16px/1.5 "Malgun Gothic",sans-serif}main{max-width:880px;margin:3rem auto;padding:1.6rem 2rem;background:#fff;border-radius:18px}h1{font-size:1.65rem}h2{font-size:1.22rem}section,details{margin:1.4rem 0}label{display:grid;gap:.3rem;margin:.7rem 0}input,textarea,select,button{font:inherit;padding:.5rem .75rem;border:1px solid #9caf9f;border-radius:6px}textarea{resize:vertical}.tools,#tracks{display:flex;gap:.55rem;flex-wrap:wrap}button{background:#235e48;color:white;cursor:pointer}button:disabled{opacity:.5;cursor:default}figure{max-width:100%;margin:.5rem 0}video{background:#20342e;max-width:100%;max-height:380px}pre{white-space:pre-wrap}#status{color:#604016}
+
+.app-panel body{background:#fafcf8}
+.app-panel main{margin:0;max-width:none;min-height:100vh;padding:clamp(16px,2.5vw,48px);border-radius:0;background:transparent}
+@media(min-width:900px){
+  .app-panel #workspace:not([hidden]){display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);column-gap:2rem;align-items:start}
+  .app-panel #workspace>label{grid-column:1/-1;max-width:28rem}
+  .app-panel #workspace>section:first-of-type{grid-column:1;grid-row:2/span 2}
+  .app-panel #settings,.app-panel #workspace>section:last-of-type{grid-column:2}
+}
