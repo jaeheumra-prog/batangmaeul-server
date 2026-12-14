@@ -1,0 +1,38 @@
+# 옆집엘프 회의 실험실
+
+Windows 한 대에서 로컬 FastAPI, PostgreSQL, LiveKit과 Edge 두 세션으로 팀 회의를 재현한다. Unity와 서버는 각각 experiment/team-meeting 브랜치를 사용한다.
+
+## 실행
+
+이 PC에서는 http://127.0.0.1:18146/lab/ 을 연다. .lab/demo.txt의 각 줄은 한 테스트 계정의 아이디와 비밀번호다. 일반 창과 InPrivate 창에 서로 다른 계정으로 로그인한 뒤 같은 마을에서 **회의 참가**를 누른다. 마이크와 카메라는 각각 켤 수 있고, **화면 공유**에서 창·화면·탭을 선택한다. 같은 공간에서 스피커 두 개를 쓸 때는 이어폰으로 소리가 되먹임되는 것을 피할 수 있다.
+
+Unity 실험용 실행 파일은 Unity 작업 공간의 Builds/MeetingLab/ElfMeetingLab.exe다. 로그인 후 마을 선택 화면의 **이 마을 회의 · AI 메모 열기**를 누른다. 브라우저는 같은 실험 계정으로 다시 로그인한다. 주소에는 선택한 마을 번호만 들어간다. 팀장은 회의실 화면에서 외부 회의 주소를 저장하거나 비울 수 있다. 기존 회의 광장은 예약된 회의 시간에 그 주소를 연다.
+
+## 새 체크아웃에서 준비하기
+
+Windows x64, PowerShell 7, WSL 가상 어댑터가 활성화된 Docker Desktop, uv, Edge가 필요하다. 서버 작업 공간에서 아래 명령을 순서대로 실행한다. 첫 실행은 공식 배포본과 웹 SDK를 내려받아 고정된 SHA-256으로 검사한다. 설정과 테스트 계정은 Git에서 제외한다.
+
+```powershell
+./scripts/prepare-meeting-lab.ps1
+./scripts/start-meeting-lab.ps1
+./.lab/venv/Scripts/python.exe scripts/meeting_lab_smoke.py
+$env:ELF_TEST_POSTGRES = '1'
+./.lab/venv/Scripts/python.exe -m pytest -q
+```
+
+FastAPI(18146), PostgreSQL(55473), LiveKit 입장(17880)은 루프백 주소를 사용한다. 미디어 UDP(17882)는 이 PC의 WSL 가상 어댑터에 바인딩한다. 외부 회의 서비스 계정은 필요 없다.
+
+실험용 Unity 앱을 다시 빌드하려면 Unity 6000.6.0f1에서 배치 빌드 메서드 BatangMaeul.EditorTools.NetworkBuild.MeetingLab을 실행한다. 앱의 로컬 주소, 제품명과 시작 프로그램 항목은 실험 빌드 전용이다.
+
+## 회의와 AI가 동작하는 경로
+
+1. 팀원이 로그인하면 FastAPI가 기존 팀 멤버십을 확인한다. POST /api/v1/teams/{team_id}/rtc/token은 해당 팀 방에 한정된 5분짜리 입장 토큰을 발급한다. LiveKit은 연결된 참여자와 트랙의 상태를 전달한다. 통화 종료와 화면 공유 중단은 트랙 이벤트로 반영한다.
+2. 브라우저가 동의를 받은 장치를 열고 카메라, 음성, 공유 영상을 별도 트랙으로 LiveKit에 발행한다. 수신자는 각 트랙을 구독한다. 이 구성은 개인 계정 없이 로컬에서 중계를 검증할 수 있다. 외부 팀 테스트에는 HTTPS 웹 주소, WSS, 네트워크에 맞춘 ICE/TURN 및 별도 미디어 서버가 필요하다. Unity에 영상을 직접 표시할 때는 Agora 등의 네이티브 SDK와 투명 창의 입력을 별도 검증한다. [LiveKit 로컬 서버](https://docs.livekit.io/transport/self-hosting/local/) · [화면 선택과 권한](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getDisplayMedia)
+3. AI는 입력창에 적은 메모만 사용한다. POST /api/v1/teams/{team_id}/ai/meeting-draft가 팀 권한과 6,000자 제한을 확인하고, 서버에서 Responses API를 호출한다. 한국어 요약, 결정 목록, 할 일 목록, 100자 이내 공지 초안을 검증한다. 팀당 분당 3회 제한은 이 실험의 단일 서버 프로세스 기준이다. 사용자가 공지를 수정하고 게시 버튼을 눌러야 기존 공지 API에 기록된다. 실제 호출을 사용하려면 실험용 .env에 OPENAI_API_KEY를 설정하고 **로컬 API 프로세스**를 재시작한다. OPENAI_MODEL로 구조화 출력을 지원하는 모델을 선택할 수 있다. [OpenAI 구조화 출력](https://developers.openai.com/api/docs/guides/structured-outputs)
+4. 다음 확장으로는 현재 팀의 공지 및 일정 ID를 인용하는 주간 브리핑, 담당자와 기한이 모호하면 빈칸으로 보여주는 일정 초안이 적합하다. 음성 전사는 참가자별 동의, 전사 중 표시 및 철회 처리까지 설계한 뒤 별도의 음성 트랙 구독자로 붙인다.
+
+## 검증 범위
+
+미디어 자동 검사는 서로 다른 두 인증 계정과 Edge 컨텍스트, 합성 장치를 사용한다. 마이크·카메라·화면 트랙이 수신 브라우저에서 재생되는 시각 및 영상 크기를 확인하고, 공유 중단·퇴장 후 트랙 제거도 확인한다. 같은 테스트에서 고정된 AI 응답을 사용해 편집한 공지를 실제 로컬 API에 게시한다. API 테스트는 비회원 거부, 타 팀 거부, 팀장 권한, 키 누락, 잘못된 모델 출력, 호출 한도를 검사한다.
+
+실물 웹캠·마이크, 두 PC 간 네트워크, 6인 부하와 작은 글씨 가독성, 장치 거부·절전 복귀, 실제 모델의 한국어 품질은 별도 검증 항목이다. 이 실험에서 시스템 오디오 공유와 녹음은 제공하지 않는다.

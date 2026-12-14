@@ -1,0 +1,13 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>옆집엘프 · 회의 실험실</title><link rel="stylesheet" href="style.css">
+<main><h1>마을 회의 실험실</h1>
+<form id="login"><label>실험용 아이디<input id="username" required autocomplete="username"></label>
+<label>비밀번호<input id="password" type="password" required autocomplete="current-password"></label><button>로그인</button></form>
+<section id="workspace" hidden><label>내 마을<select id="teams"></select></label>
+<section><h2>회의 광장</h2><div class="tools"><button id="join">회의 참가</button><button id="leave" disabled>나가기</button>
+<button id="audio" disabled>마이크 켜기</button><button id="video" disabled>카메라 켜기</button><button id="screen" disabled>화면 공유</button></div>
+<p id="presence"></p><div id="tracks"></div></section>
+<details id="settings" hidden><summary>팀장 · 외부 회의 링크</summary><label>회의 주소<input type="url" id="link" placeholder="https://"></label><button id="save">주소 저장</button></details>
+<section><h2>회의 메모</h2><label>AI로 정리할 내용<textarea id="notes" maxlength="6000" rows="5"></textarea></label><button id="draft">메모를 OpenAI로 보내 초안 만들기</button>
+<div id="review" hidden><pre id="result"></pre><label>공지 초안 · 100자 이내<textarea id="notice" maxlength="100"></textarea></label><button id="publish">검토한 공지 게시</button></div></section>
+</section><p id="status" role="status"></p></main><script src="sdk.js"></script><script src="meeting.js"></script></html>

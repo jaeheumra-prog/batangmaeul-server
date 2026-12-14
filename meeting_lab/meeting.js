@@ -1,0 +1,123 @@
+const $ = id => document.getElementById(id);
+const {Room, RoomEvent: E, Track} = LivekitClient;
+let token, teams, room, requestId, revision = 0;
+const endpoint = suffix => '/api/v1/teams/' + $('teams').value + suffix;
+async function api(path, method = 'GET', body) {
+    const headers = {'Content-Type': 'application/json'};
+    if (token) headers.Authorization = 'Bearer ' + token;
+    const res = await fetch(path, {method, headers, body: JSON.stringify(body), cache: 'no-store'});
+    const data = await res.json();
+    if (!res.ok) throw Error(typeof data.detail === 'string' ? data.detail : '입력값을 확인하세요.');
+    return data;
+}
+function action(id, run, event = 'click') {
+    $(id).addEventListener(event, async e => {
+        e.preventDefault();
+        const button = event === 'submit' ? e.target.querySelector('button') : e.currentTarget;
+        button.disabled = true;
+        $('status').textContent = '';
+        try { await run(); } catch (err) { $('status').textContent = err.message; }
+        finally { button.disabled = false; controls(); }
+    });
+}
+function controls() {
+    const connected = room?.state === 'connected';
+    $('join').disabled = !!room;
+    $('leave').disabled = !room;
+    $('teams').disabled = !!room;
+    for (const id of ['audio','video','screen']) $(id).disabled = !connected;
+    const p = room?.localParticipant;
+    $('audio').textContent = p?.isMicrophoneEnabled ? '마이크 끄기' : '마이크 켜기';
+    $('video').textContent = p?.isCameraEnabled ? '카메라 끄기' : '카메라 켜기';
+    $('screen').textContent = p?.isScreenShareEnabled ? '공유 중지' : '화면 공유';
+    $('presence').textContent = connected ? '참가 중 · ' + [p, ...room.remoteParticipants.values()].map(v => v.name).join(', ') : '';
+}
+function attach(track, pub, participant) {
+    if (participant.isLocal && track.kind === 'audio') return;
+    const tile = document.createElement('figure');
+    tile.id = 'track-' + pub.trackSid;
+    if ($(tile.id)) return;
+    const media = track.attach();
+    media.autoplay = true;
+    media.playsInline = true;
+    media.muted = participant.isLocal;
+    const caption = document.createElement('figcaption');
+    caption.textContent = participant.name + ' · ' + pub.source;
+    tile.append(media, caption);
+    $('tracks').append(tile);
+}
+function remove(track, pub) {
+    track?.detach().forEach(el => el.remove());
+    $('track-' + pub.trackSid)?.remove();
+}
+async function changeTeam() {
+    const expected = ++revision;
+    $('review').hidden = true;
+    $('notes').value = $('notice').value = $('result').textContent = '';
+    $('settings').hidden = true;
+    const team = teams.find(t => t.team_id === Number($('teams').value));
+    if (team?.is_owner) {
+        const state = await api(endpoint('/state'));
+        if (expected !== revision) return;
+        $('link').value = state.team.meeting_url || '';
+        $('settings').hidden = false;
+    }
+}
+action('login', async () => {
+    const auth = await api('/api/v1/auth/login','POST',{username:$('username').value,password:$('password').value});
+    token = auth.access_token;
+    $('password').value = '';
+    teams = await api('/api/v1/teams');
+    if (!teams.length) throw Error('실험용 앱에서 마을을 만들거나 참가하세요.');
+    $('teams').replaceChildren(...teams.map(t => new Option(t.team_name, t.team_id)));
+    const preferred = new URLSearchParams(location.search).get('team');
+    if (teams.some(t => String(t.team_id) === preferred)) $('teams').value = preferred;
+    $('workspace').hidden = false;
+    $('login').hidden = true;
+    await changeTeam();
+},'submit');
+action('teams', changeTeam, 'change');
+action('save', async () => {
+    await api(endpoint('/meeting-link'),'PUT',{meeting_url:$('link').value.trim()});
+    $('status').textContent = '회의 주소를 저장했어요.';
+});
+action('join', async () => {
+    const current = room = new Room();
+    controls();
+    current.on(E.TrackSubscribed, attach).on(E.TrackUnsubscribed, remove)
+        .on(E.LocalTrackPublished, (pub,p) => { if (pub.track) attach(pub.track,pub,p); controls(); })
+        .on(E.LocalTrackUnpublished, pub => { remove(pub.track,pub); controls(); })
+        .on(E.ParticipantConnected,controls).on(E.ParticipantDisconnected,controls)
+        .on(E.ConnectionStateChanged,controls).on(E.Disconnected, () => {
+            if (room === current) { room = null; $('tracks').replaceChildren(); controls(); }
+        });
+    try {
+        const ticket = await api(endpoint('/rtc/token'),'POST');
+        if (room !== current) return;
+        await current.connect(ticket.url, ticket.token);
+        await current.startAudio();
+    } catch (err) {
+        await current.disconnect();
+        if (room === current) room = null;
+        throw err;
+    }
+});
+action('leave', async () => { const old = room; room = null; await old?.disconnect(); $('tracks').replaceChildren(); });
+action('audio', () => room.localParticipant.setMicrophoneEnabled(!room.localParticipant.isMicrophoneEnabled));
+action('video', () => room.localParticipant.setCameraEnabled(!room.localParticipant.isCameraEnabled));
+action('screen', () => room.localParticipant.setScreenShareEnabled(!room.localParticipant.isScreenShareEnabled, {audio:false}));
+action('draft', async () => {
+    const expected = revision;
+    $('review').hidden = true;
+    const data = await api(endpoint('/ai/meeting-draft'),'POST',{notes:$('notes').value});
+    if (revision !== expected) return;
+    $('result').textContent = [data.summary, '결정 사항', ...data.decisions, '할 일', ...data.action_items].join('\n');
+    $('notice').value = data.notice_draft;
+    requestId = crypto.randomUUID();
+    $('review').hidden = false;
+});
+action('publish', async () => {
+    await api(endpoint('/notices'),'POST',{client_request_id:requestId,body_text:$('notice').value});
+    $('review').hidden = true; $('status').textContent = '공지 게시를 완료했어요.';
+});
+window.addEventListener('pagehide', () => room?.disconnect());
