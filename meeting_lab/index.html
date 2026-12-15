@@ -8,6 +8,8 @@
   <main>
     <header><h1><img src="art/ui_menu_icon_talk.png" alt="">회의 광장</h1>
       <label id="village-picker" hidden>내 마을 <select id="teams"></select></label>
+      <button type="button" id="minimize-panel" hidden aria-label="창 최소화" title="창 최소화">−</button>
+      <button type="button" id="maximize-panel" hidden aria-label="창 최대화" title="창 최대화">□</button>
       <button type="button" id="close-panel" hidden aria-label="패널 닫기 · 통화 종료" title="패널 닫기 · 통화 종료">×</button>
     </header>
     <form id="login"><h2>마을 로그인</h2>
@@ -45,5 +47,5 @@
     <div class="view-bar top"><strong id="view-name"></strong><span>· 전체 화면</span><button id="shrink">작게 보기</button><button id="exit-view" aria-label="공유 화면 닫기">×</button></div>
     <div class="view-bar bottom"><span id="speaker"></span><button id="view-audio">마이크</button><button id="view-leave" class="leave">나가기</button></div>
   </section>
-  <script src="sdk.js"></script><script src="plaza.js"></script><script src="meeting.js"></script>
+  <script src="sdk.js"></script><script src="sky.js"></script><script src="plaza.js"></script><script src="meeting.js"></script>
 </body></html>

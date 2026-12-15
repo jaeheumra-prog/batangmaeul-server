@@ -6,6 +6,7 @@ async function api(path, method = 'GET', body) {
     const headers = {'Content-Type': 'application/json'};
     if (token) headers.Authorization = 'Bearer ' + token;
     const res = await fetch(path, {method, headers, body: JSON.stringify(body), cache: 'no-store'});
+    villageSky.sync(res.headers.get('X-Server-Time'));
     const data = await res.json();
     if (!res.ok) throw Error(typeof data.detail === 'string' ? data.detail : '입력값을 확인하세요.');
     return data;
@@ -52,8 +53,8 @@ function attach(track, pub, participant) {
     const labels = {camera:'카메라', microphone:'마이크', screen_share:'공유 화면', screen_share_audio:'공유 소리'};
     caption.textContent = participant.name + ' · ' + (labels[pub.source] || '통화');
     tile.append(media, caption);
-    $('tracks').append(tile);
-    if (pub.source === 'screen_share') plaza.addShare(pub.trackSid, participant, media);
+    if (pub.source === 'screen_share') plaza.addShare(pub.trackSid, participant, tile, media);
+    else $('tracks').append(tile);
 }
 function remove(track, pub) {
     plaza.removeShare(pub.trackSid);
@@ -76,6 +77,7 @@ async function changeTeam() {
     $('ai-hint').textContent = '';
     const state = await api(endpoint('/state'));
     if (expected !== revision) return;
+    villageSky.sync(state.server_time);
     plaza.setRoster(state);
     void plaza.refreshLobby();
     const features = await api(endpoint('/meeting-features'));
@@ -111,7 +113,40 @@ const embedded = new URLSearchParams(location.search).get("panel") === "1" && wi
 if (embedded) {
     $('close-panel').hidden = false;
     $('close-panel').onclick = () => window.chrome.webview.postMessage('close-panel');
+    window.chrome.webview.addEventListener('message', ({data}) => {
+        if (data?.type !== 'window-frame') return;
+        document.body.classList.add('app-window');
+        document.body.classList.toggle('maximized', data.maximized);
+        $('minimize-panel').hidden = $('maximize-panel').hidden = false;
+        const label = data.maximized ? '창 크기 복원' : '창 최대화';
+        $('maximize-panel').setAttribute('aria-label', label);
+        $('maximize-panel').title = label;
+        $('maximize-panel').textContent = data.maximized ? '❐' : '□';
+    });
+    const frameAction = name => window.chrome.webview.postMessage(name);
+    $('minimize-panel').onclick = () => frameAction('minimize-window');
+    $('maximize-panel').onclick = () => frameAction('maximize-window');
+    // The host owns the drag and resize loop, including DPI and monitor changes.
+    const header = document.querySelector('header');
+    header.addEventListener('pointerdown', e => {
+        if (!document.body.classList.contains('app-window') || e.button !== 0 ||
+            e.target.closest('button,label,input,select')) return;
+        e.preventDefault();
+        frameAction('drag-window');
+    });
+    for (const edge of ['n','e','s','w','ne','nw','se','sw']) {
+        const grip = document.createElement('div');
+        grip.className = 'resize-grip ' + edge;
+        grip.setAttribute('aria-hidden','true');
+        grip.onpointerdown = e => {
+            if (e.button !== 0) return;
+            e.preventDefault();
+            frameAction('resize-' + edge);
+        };
+        document.body.append(grip);
+    }
     window.chrome.webview.postMessage('panel-ready');
+    frameAction('use-window-frame');
     window.chrome.webview.addEventListener("message", async ({data}) => {
         if (typeof data !== "string" || token) return;
         token = data;

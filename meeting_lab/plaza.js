@@ -3,7 +3,7 @@ const plaza = (() => {
     const el = id => document.getElementById(id);
     const seats = el('seats'), viewer = el('viewer'), video = viewer.querySelector('video');
     let members = [], capacity = 0, memoKey, lobby = null, generation = 0;
-    let signature, joinedAt, activeShare, idleTimer, opener, requestedIdentity;
+    let signature, joinedAt, activeShare, idleTimer, opener;
     const shares = new Map();
     function image(name) {
         const img = document.createElement('img');
@@ -47,7 +47,7 @@ const plaza = (() => {
                 const button = document.createElement('button');
                 button.className = 'share'; button.dataset.lobby = '';
                 button.textContent = '참가해서 ' + member.name + '의 화면 보기';
-                button.onclick = () => { requestedIdentity = person.identity; el('join').click(); };
+                button.onclick = () => el('join').click();
                 el('shares').append(button);
             }
         }
@@ -81,7 +81,7 @@ const plaza = (() => {
         seats.replaceChildren(row);
     }
     function reset(team) {
-        generation++; lastPoll = 0; requestedIdentity = null; members = []; capacity = 0; lobby = null; signature = null;
+        generation++; lastPoll = 0; members = []; capacity = 0; lobby = null; signature = null;
         memoKey = team ? 'meeting-notes/' + team.team_id + '/' + team.my_member_id : null;
         try { el('notes').value = memoKey ? localStorage.getItem(memoKey) || '' : ''; } catch {}
         updateSave(); render(null);
@@ -117,24 +117,27 @@ const plaza = (() => {
         document.querySelector('main').inert = false;
         (opener?.isConnected ? opener : el('audio')).focus(); opener = null;
     }
-    function addShare(id, participant, media) {
-        const button = document.createElement('button'); button.className = 'share'; button.textContent = participant.name + '의 화면 보기';
+    function addShare(id, participant, tile, media) {
+        const button = document.createElement('button');
+        button.className = 'share-preview';
+        const label = participant.name + '의 공유 화면';
+        button.setAttribute('aria-label', label + ' 전체 화면으로 보기');
+        tile.querySelector('figcaption').textContent = label + ' · 전체 화면 ↗';
+        button.append(media);
+        tile.prepend(button);
+        el('shares').append(tile);
         button.onclick = () => {
             opener = button; activeShare = id; viewer.hidden = false;
             document.querySelector('main').inert = true; video.srcObject = media.srcObject;
             el('view-name').textContent = participant.name + '의 화면'; viewer.focus(); wake();
             viewer.requestFullscreen?.().catch(() => {}); video.play().catch(() => {});
         };
-        shares.set(id,button); el('shares').append(button);
-        if (requestedIdentity === participant.identity) {
-            requestedIdentity = null;
-            button.click();
-        }
+        shares.set(id,tile);
     }
     function removeShare(id) {
-        const button = shares.get(id);
-        if (!button) return;
-        button.remove(); shares.delete(id);
+        const tile = shares.get(id);
+        if (!tile) return;
+        tile.remove(); shares.delete(id);
         if (activeShare === id) { closeView(); el('status').textContent = '화면 공유가 끝났어요.'; }
     }
     el('shrink').onclick = el('exit-view').onclick = closeView;
@@ -144,5 +147,5 @@ const plaza = (() => {
     for (const event of ['pointermove','pointerdown','keydown','focusin']) viewer.addEventListener(event,wake);
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && activeShare) closeView(); });
     document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) closeView(); });
-    return {render,reset,setRoster,refreshLobby,addShare,removeShare,clearShares() { requestedIdentity = null; lobby = null; for (const id of shares.keys()) removeShare(id); }};
+    return {render,reset,setRoster,refreshLobby,addShare,removeShare,clearShares() { lobby = null; for (const id of shares.keys()) removeShare(id); }};
 })();

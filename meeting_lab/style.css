@@ -2,9 +2,9 @@
 :root {font:14px/1.45 Galmuri,"Malgun Gothic",sans-serif;color:#422e25;color-scheme:light}
 * {box-sizing:border-box}
 [hidden] {display:none!important}
-body {margin:0;padding:8px;background:#788eae}
+body {margin:0;background:#ffeacf}
 main,.view-bar {border:solid transparent;border-width:14px 9px 9px;border-image:url("art/ui_panel.png") 19 20 9 8 fill;image-rendering:pixelated}
-main {max-width:1040px;margin:auto;padding:0 5px 4px}
+main {width:100%;min-height:100dvh;display:flex;flex-direction:column;padding:0 5px 4px}
 h1,h2,figure,p {margin:0}
 h1,h2 {font-size:15px;color:#874223}
 header,.room-title,.tools,.memo-tools,.view-bar,h1,#village-picker {display:flex;align-items:center;gap:6px}
@@ -20,9 +20,9 @@ button:disabled {border-image-source:url("art/ui_button_off.png");color:#827b78;
 :focus-visible {outline:2px solid #176d99;outline-offset:1px}
 input,textarea {width:100%;padding:5px;border:5px solid transparent;border-image:url("art/ui_input.png") 8 fill / 5px;background:none}
 textarea {display:block;resize:vertical;line-height:1.6}
-#login {max-width:320px;margin:30px auto}
+#login {width:min(320px,100%);margin:auto}
 #login label {display:block;margin:10px 0}
-#workspace {display:grid;grid-template-columns:minmax(0,2.12fr) minmax(0,1fr);gap:9px}
+#workspace {flex:1;display:grid;grid-template-columns:minmax(0,2.12fr) minmax(0,1fr);gap:9px}
 .room,aside,.memo {min-width:0;display:flex;flex-direction:column}
 aside {border-left:1px dashed #c69b73;padding-left:9px}
 .room-title {margin-bottom:3px}
@@ -36,7 +36,7 @@ aside {border-left:1px dashed #c69b73;padding-left:9px}
 #screen,.share {--icon:url("art/ui_icon_screen.png")} .leave {--icon:url("art/ui_icon_leave.png")} #draft {--icon:url("art/ui_icon_sparkle.png")}
 #room-state {background:#ded8dd;border:1px solid #58505a;border-radius:8px;padding:0 6px;font-size:12px}
 #room-state.live {background:#ffb9a8} #room-state.live::before {content:"● ";color:#b23125}
-.stage {height:250px;position:relative;isolation:isolate;overflow:hidden;border:6px solid transparent;border-image:url("art/ui_stage_frame.png") 12 / 6px;background:#1a162e url("art/village_band_bg.png") center bottom/auto 100% repeat-x;background-clip:padding-box}
+.stage {flex:1;min-height:225px;position:relative;isolation:isolate;overflow:hidden;border:6px solid transparent;border-image:url("art/ui_stage_frame.png") 12 / 6px;background:#1a162e url("art/village_band_bg.png") center bottom/auto 100% repeat-x;background-clip:padding-box}
 .stage::before {content:"";position:absolute;inset:auto 0 0;height:14px;background:url("art/village_ground.png") center top/220px auto repeat-x}
 #seats {position:absolute;bottom:6px;inset-inline:2%;display:flex;align-items:flex-end;justify-content:center}
 .seat {position:relative;min-width:0;flex:1;max-width:86px;height:68px;background:url("art/ui_log_seat.png") center bottom/30px 12px no-repeat;text-align:center}
@@ -50,7 +50,13 @@ aside {border-left:1px dashed #c69b73;padding-left:9px}
 .wave {display:inline-block;width:10px;height:10px;vertical-align:middle;background:center/contain no-repeat;animation:wave .45s step-end infinite}
 @keyframes wave {0% {background-image:url("art/ui_talk_wave_01.png")}33% {background-image:url("art/ui_talk_wave_02.png")}66% {background-image:url("art/ui_talk_wave_03.png")}}
 #shares {position:absolute;inset:10px 5px auto;text-align:center;color:white}
-#shares:has(button)::after {content:"누르면 전체 화면으로 크게 봐요";display:block;font-size:12px}
+#shares:has(figure) {inset:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));grid-auto-rows:minmax(0,1fr);gap:2px;background:#151320;z-index:1}
+#shares figure {position:relative;min-width:0;min-height:0}
+#shares .share-preview {display:block;width:100%;height:100%;border:0;background:#151320;padding:0;cursor:zoom-in}
+#shares .share-preview:focus-visible {outline-offset:-3px}
+#shares video {width:100%;height:100%;max-height:none;object-fit:contain;image-rendering:auto}
+#shares figcaption {position:absolute;left:5px;bottom:5px;max-width:calc(100% - 10px);border-radius:3px;background:#171423d9;color:white;pointer-events:none}
+.stage:has(.share-preview) #seats {visibility:hidden}
 .share {color:#422e25;border-image-source:url("art/ui_button_hover.png");margin:2px}
 .tools,.memo-tools {flex-wrap:wrap;gap:4px;margin-top:7px}
 #leave,#save-memo {margin-left:auto}
@@ -72,5 +78,20 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
 .view-bar {position:absolute;left:50%;transform:translateX(-50%);max-width:98%;padding:1px 5px;white-space:nowrap;color:#553c2d}
 .view-bar.top {top:5px}.view-bar.bottom {bottom:6px}
 #viewer.idle {cursor:none} #viewer.idle .view-bar {opacity:0;pointer-events:none}
-@media(max-width:720px){body{padding:3px}#workspace{grid-template-columns:1fr}aside{border-left:0;border-top:1px dashed #c69b73;padding:6px 0 0}.stage{height:215px}#notes{height:155px}#teams{max-width:45vw}.name{font-size:10px}.view-bar{font-size:11px}.elf{width:52px;height:52px;margin-left:-26px}.name{bottom:48px}}
+@media(max-width:720px){#workspace{grid-template-columns:1fr;grid-template-rows:minmax(0,auto) auto}aside{border-left:0;border-top:1px dashed #c69b73;padding:6px 0 0}.stage{min-height:clamp(210px,38dvh,400px)}#notes{height:155px}#teams{max-width:45vw}.name{font-size:10px}.view-bar{font-size:11px}.elf{width:52px;height:52px;margin-left:-26px}.name{bottom:48px}}
 @media(prefers-reduced-motion:reduce){.elf,.wave{animation:none}.wave{background-image:url("art/ui_talk_wave_02.png")}}
+
+.app-window header {user-select:none;cursor:move}
+.app-window header label,.app-window header select {cursor:default}
+.app-window header button {min-width:26px}
+.resize-grip {display:none;position:fixed;z-index:2;touch-action:none}
+.app-window:not(.maximized):not(:has(#viewer:not([hidden]))) .resize-grip {display:block}
+.resize-grip.n,.resize-grip.s {left:7px;right:7px;height:5px;cursor:ns-resize}
+.resize-grip.e,.resize-grip.w {top:7px;bottom:7px;width:5px;cursor:ew-resize}
+.resize-grip.ne,.resize-grip.nw,.resize-grip.se,.resize-grip.sw {width:7px;height:7px}
+.resize-grip.ne,.resize-grip.sw {cursor:nesw-resize}
+.resize-grip.nw,.resize-grip.se {cursor:nwse-resize}
+.resize-grip.n,.resize-grip.nw,.resize-grip.ne {top:0}
+.resize-grip.s,.resize-grip.sw,.resize-grip.se {bottom:0}
+.resize-grip.e,.resize-grip.ne,.resize-grip.se {right:0}
+.resize-grip.w,.resize-grip.nw,.resize-grip.sw {left:0}

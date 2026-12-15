@@ -7,8 +7,8 @@ import httpx
 from playwright.sync_api import sync_playwright, expect
 
 BASE = "http://127.0.0.1:18146"
-session = uuid4().hex[:8]
-accounts = [("elf_" + role + "_" + session, token_urlsafe(16)) for role in ("lead", "guest")]
+session = uuid4().hex[:7]
+accounts = [(role[0] + session, token_urlsafe(16)) for role in ("lead", "guest")]
 with httpx.Client(base_url=BASE + "/api/v1") as api:
     for i, (name, password) in enumerate(accounts):
         body = dict(username=name, password=password)
@@ -47,6 +47,14 @@ with sync_playwright() as pw:
         # Wait for actual decoding/playback beyond signaling or DOM attachment.
         media.evaluate("(m) => new Promise((res,rej)=>{const end=Date.now()+12000; const t=setInterval(()=>{if(m.currentTime>0.2 && (!('videoWidth' in m)||m.videoWidth>0)){clearInterval(t);res()}else if(Date.now()>end){clearInterval(t);rej(Error('no decoded media'))}},100)})")
         print(kind, "received")
+    preview = receiver.locator(".share-preview")
+    expect(preview.locator("video")).to_be_visible()
+    expect(receiver.locator("#viewer")).to_be_hidden()
+    preview.click()
+    receiver.wait_for_function("document.fullscreenElement?.id === 'viewer'")
+    receiver.locator("#shrink").click()
+    expect(receiver.locator("#viewer")).to_be_hidden()
+    expect(preview.locator("video")).to_be_visible()
     sender.locator("#screen").click()
     expect(receiver.locator("figure[data-source='screen_share']")).to_have_count(0)
     sender.locator("#leave").click()
