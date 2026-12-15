@@ -11,7 +11,8 @@ router = APIRouter(prefix="/api/v1/teams/{team_id}")
 
 @router.get("/meeting-features")
 def features(member: MyMember):
-    return {"ai_drafts": bool(lab.settings.openai_api_key)}
+    openai = bool(lab.settings.openai_api_key)
+    return {"ai_drafts": openai, "providers": {"openai": openai, "gemini": bool(lab.settings.gemini_api_key)}}
 
 
 @router.post("/rtc/token")
@@ -33,4 +34,4 @@ def link(body: MeetingLink, member: MyMember, db: Database):
 @router.post("/ai/meeting-draft", response_model=Draft)
 async def draft(body: MeetingMemo, member: MyMember, response: Response):
     response.headers["Cache-Control"] = "no-store"
-    return await lab.draft(member.team_id, body.notes)
+    return await lab.draft(member.team_id, body.notes, body.provider)

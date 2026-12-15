@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator
 
 
@@ -15,6 +17,7 @@ class MeetingLink(BaseModel):
 
 
 class MeetingMemo(BaseModel):
+    provider: Literal["gemini", "openai"] = "openai"
     notes: str = Field(min_length=1, max_length=6000)
 
     @field_validator("notes")

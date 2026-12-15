@@ -35,7 +35,9 @@
       <aside>
         <section class="paper memo"><h2><img src="art/ui_menu_icon_pencil.png" alt="">회의 메모</h2>
           <label for="notes">AI로 정리할 내용</label><textarea id="notes" maxlength="6000" rows="6" placeholder="결정한 내용과 할 일을 적어 주세요."></textarea>
-          <button id="draft">메모를 OpenAI로 보내 초안 만들기</button>
+          <label for="provider">메모를 보낼 AI</label>
+          <select id="provider" disabled><option value="gemini">Gemini Flash-Lite</option><option value="openai">OpenAI</option></select>
+          <button id="draft" disabled>서버 키 설정 후 사용 가능</button>
           <div id="review" hidden><pre id="result"></pre><label>공지 초안 · 100자 이내<textarea id="notice" maxlength="100"></textarea></label><button id="publish">검토한 공지 게시</button></div>
         </section>
         <details id="settings" hidden><summary>팀장 · 외부 회의 링크</summary><label>회의 주소<input type="url" id="link" placeholder="https://"></label><button id="save">주소 저장</button></details>

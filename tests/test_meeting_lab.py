@@ -33,10 +33,12 @@ def test_team_meeting(village, monkeypatch):
     memo = {"notes":"금요일에 발표 리허설"}
     assert client.post(private + "/ai/meeting-draft", headers=cara, json=memo).status_code == 404
     monkeypatch.setattr(lab.settings, "openai_api_key", None)
-    assert client.get(team + "/meeting-features", headers=alice).json() == {"ai_drafts": False}
+    monkeypatch.setattr(lab.settings, "gemini_api_key", None)
+    assert client.get(team + "/meeting-features", headers=alice).json()["providers"] == {"gemini": False, "openai": False}
     assert client.post(path, headers=alice, json=memo).status_code == 503
     monkeypatch.setattr(lab.settings, "openai_api_key", SecretStr("offline-test"))
-    assert client.get(team + "/meeting-features", headers=alice).json() == {"ai_drafts": True}
+    assert client.get(team + "/meeting-features", headers=alice).json()["providers"] == {"gemini": False, "openai": True}
+    assert client.post(path, headers=alice, json={**memo, "provider": "gemini"}).status_code == 503
     sample = dict(summary="리허설", decisions=[], action_items=["발표 연습"], notice_draft="금요일 리허설")
     async def provider(self, url, *, headers, json):
         assert url == "https://api.openai.com/v1/responses" and json["store"] is False
@@ -51,3 +53,28 @@ def test_team_meeting(village, monkeypatch):
     assert client.post(path, headers=alice, json=memo).status_code == 502
     assert client.post(path, headers=alice, json=memo).status_code == 502
     assert client.post(path, headers=bob, json=memo).status_code == 429
+
+
+def test_gemini_draft(village, monkeypatch):
+    client, _, alice, _, _, forest, *_ = village
+    base = f"/api/v1/teams/{forest['team_id']}"
+    monkeypatch.setattr(lab.settings, "gemini_api_key", SecretStr("test-key"))
+    monkeypatch.setattr(lab, "recent", lab.defaultdict(lab.deque))
+    draft = {"summary": "회의", "decisions": [], "action_items": [], "notice_draft": "회의"}
+    contents = json.dumps(draft)
+    status = 200
+    async def upstream(self, url, *, headers, json):
+        assert url.endswith("/models/gemini-3.1-flash-lite:generateContent")
+        assert headers == {"x-goog-api-key": "test-key"}
+        assert json["contents"][0]["parts"] == [{"text": "회의"}]
+        return httpx.Response(status, request=httpx.Request("POST", url), json={"candidates": [
+            {"finishReason": "STOP", "content": {"parts": [{"text": contents}]}}]})
+    monkeypatch.setattr(httpx.AsyncClient, "post", upstream)
+    path = base + "/ai/meeting-draft"
+    memo = {"notes": "회의", "provider": "gemini"}
+    assert client.post(path, headers=alice, json={**memo, "provider": "other"}).status_code == 422
+    assert client.post(path, headers=alice, json=memo).json() == draft
+    contents = "{}"
+    assert client.post(path, headers=alice, json=memo).status_code == 502
+    status = 429
+    assert client.post(path, headers=alice, json=memo).status_code == 429
