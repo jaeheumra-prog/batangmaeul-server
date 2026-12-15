@@ -6,44 +6,44 @@
 </head>
 <body>
   <main>
-    <header class="masthead">
-      <div class="heading"><img src="art/santa.png" alt=""><div><span class="brand">옆집엘프</span><h1>회의 광장</h1></div></div>
-      <div class="header-actions"><label id="village-picker" hidden>내 마을<select id="teams"></select></label>
-      <button type="button" id="close-panel" hidden>패널 닫기 · 통화 종료</button></div>
+    <header><h1><img src="art/ui_menu_icon_talk.png" alt="">회의 광장</h1>
+      <label id="village-picker" hidden>내 마을 <select id="teams"></select></label>
+      <button type="button" id="close-panel" hidden aria-label="패널 닫기 · 통화 종료" title="패널 닫기 · 통화 종료">×</button>
     </header>
-    <form id="login" class="paper"><h2>마을 로그인</h2>
+    <form id="login"><h2>마을 로그인</h2>
       <label>아이디<input id="username" required autocomplete="username"></label>
       <label>비밀번호<input id="password" type="password" required autocomplete="current-password"></label>
       <button class="primary">로그인</button>
     </form>
     <div id="workspace" hidden>
       <section class="room">
-        <div class="room-title"><h2><img src="art/ui_menu_icon_talk.png" alt="">모닥불 회의실</h2><span id="room-state">입장 전</span></div>
-        <div class="stage">
-          <div class="camp" aria-hidden="true">
-            <div class="garland"><img src="art/village_bulb_on.png" alt=""><img src="art/village_bulb_on.png" alt=""><img src="art/village_bulb_on.png" alt=""><img src="art/village_bulb_on.png" alt=""><img src="art/village_bulb_on.png" alt=""><img src="art/village_bulb_on.png" alt=""></div><div class="land"></div>
-            <img class="tree left" src="art/village_tree_1.png" alt=""><img class="tree right" src="art/village_tree_3.png" alt="">
-            <div class="campers"><img src="art/santa.png" alt=""><img class="fire" src="art/village_fire_02.png" alt=""><img src="art/hood.png" alt=""></div>
-          </div>
-          <div id="tracks"></div>
+        <div class="room-title"><h2>모닥불 회의실</h2><span id="count" aria-label="참가 인원"></span><span id="room-state">입장 전</span></div>
+        <div class="stage"><div id="shares"></div><div id="seats"></div></div>
+        <div id="tracks"></div>
+        <div class="tools"><button id="join" class="primary">회의 참가</button>
+          <button id="audio" disabled>마이크</button><button id="video" disabled>카메라</button><button id="screen" disabled>내 화면 공유</button>
+          <button id="leave" class="leave" hidden>나가기</button>
         </div>
-        <div class="room-foot"><p id="presence" aria-live="polite">회의에 참가하면 마이크와 카메라를 켤 수 있어요.</p>
-          <div class="tools"><button id="join" class="primary">회의 참가</button><button id="leave" disabled>나가기</button>
-          <button id="audio" disabled>마이크 켜기</button><button id="video" disabled>카메라 켜기</button><button id="screen" disabled>화면 공유</button></div>
-        </div>
+        <p id="presence" class="sr" aria-live="polite"></p>
       </section>
       <aside>
-        <section class="paper memo"><h2><img src="art/ui_menu_icon_pencil.png" alt="">회의 메모</h2>
-          <label for="notes">AI로 정리할 내용</label><textarea id="notes" maxlength="6000" rows="6" placeholder="결정한 내용과 할 일을 적어 주세요."></textarea>
-          <label for="provider">메모를 보낼 AI</label>
-          <select id="provider" disabled><option value="gemini">Gemini Flash-Lite</option><option value="openai">OpenAI</option></select>
-          <button id="draft" disabled>서버 키 설정 후 사용 가능</button>
+        <section class="memo"><h2><label for="notes">회의 메모</label></h2>
+          <textarea id="notes" maxlength="6000" rows="6" placeholder="정한 것과 할 일을 적어 주세요"></textarea>
+          <div class="memo-tools"><button id="draft" disabled>AI로 정리</button>
+            <select id="provider" aria-label="메모를 보낼 AI" disabled><option value="gemini">Gemini Flash-Lite</option><option value="openai">OpenAI</option></select>
+            <button id="save-memo" class="primary" title="이 기기에 메모 저장" disabled>저장</button></div>
+          <small id="ai-hint"></small>
           <div id="review" hidden><pre id="result"></pre><label>공지 초안 · 100자 이내<textarea id="notice" maxlength="100"></textarea></label><button id="publish">검토한 공지 게시</button></div>
         </section>
-        <details id="settings" hidden><summary>팀장 · 외부 회의 링크</summary><label>회의 주소<input type="url" id="link" placeholder="https://"></label><button id="save">주소 저장</button></details>
+        <details id="settings" hidden><summary><img src="art/ui_icon_link.png" alt=""> 외부 회의 링크 (팀장)</summary><label>회의 주소<input type="url" id="link" placeholder="https://"></label><button id="save">주소 저장</button></details>
       </aside>
     </div>
     <p id="status" role="status"></p>
   </main>
-  <script src="sdk.js"></script><script src="meeting.js"></script>
+  <section id="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="view-name" tabindex="-1">
+    <video muted playsinline autoplay></video>
+    <div class="view-bar top"><strong id="view-name"></strong><span>· 전체 화면</span><button id="shrink">작게 보기</button><button id="exit-view" aria-label="공유 화면 닫기">×</button></div>
+    <div class="view-bar bottom"><span id="speaker"></span><button id="view-audio">마이크</button><button id="view-leave" class="leave">나가기</button></div>
+  </section>
+  <script src="sdk.js"></script><script src="plaza.js"></script><script src="meeting.js"></script>
 </body></html>
