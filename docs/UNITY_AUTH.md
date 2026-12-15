@@ -10,13 +10,13 @@
 
 1. **가입**　`POST /api/v1/auth/register`. 아래 JSON을 UTF-8로 전송하고 `Content-Type: application/json`을 설정한다.
    ```json
-   {"username":"ForestElf","password":"A sample passphrase for docs"}
+   {"username":"ForestEl","password":"A sample passphrase for docs"}
    ```
    성공은 201이며 아래 형태의 프로필을 받는다. 가입 후 로그인 화면으로 이동한다.
    ```json
-   {"user_id":1,"username":"ForestElf","created_at":"2026-12-02T08:00:00Z"}
+   {"user_id":1,"username":"ForestEl","created_at":"2026-12-02T08:00:00Z"}
    ```
-2. **로그인**　`POST /api/v1/auth/login`. 가입과 같은 JSON 형식이다. `forestelf`도 같은 계정으로 로그인한다. 비밀번호는 공백과 대소문자를 포함해 입력 그대로 보낸다. 성공 시 200과 다음 형태의 응답을 받는다.
+2. **로그인**　`POST /api/v1/auth/login`. 가입과 같은 JSON 형식이다. `forestel`도 같은 계정으로 로그인한다. 비밀번호는 공백과 대소문자를 포함해 입력 그대로 보낸다. 성공 시 200과 다음 형태의 응답을 받는다.
    ```json
    {"access_token":"<서버가 발급한 토큰>","token_type":"bearer","expires_in":1800}
    ```
@@ -28,7 +28,7 @@
 
 ## 입력과 세션
 
-- 아이디는 공백·제어 문자 없이 1~50자. 서버는 PostgreSQL lower() 기준으로 비교하고 가입 시 표기를 보존한다.
+- 아이디는 공백·제어 문자 없이 가입 1~8자, 기존 계정 로그인 1~50자. 서버는 PostgreSQL lower() 기준으로 비교하고 가입 시 표기를 보존한다.
 - 가입·로그인 모두 비밀번호를 한 글자부터 받으며 글자 수 상한은 없다. 앱은 입력을 그대로 HTTPS로 전송하며 서버에서 Argon2id로 해시한다. 로컬 루프백 개발 환경에서는 HTTP를 쓴다.
 - Unity는 로그인 요청에 `renewable: true`를 보내고, 응답의 갱신 토큰을 앱 메모리에 보관한다. 접속 토큰은 기본 30분이며 `POST /api/v1/auth/refresh`에 `refresh_token`을 보내면 새 접속 토큰을 받는다. 최초 로그인 후 7일이 지나거나 앱을 다시 시작하면 다시 로그인한다. PlayerPrefs와 로그에 비밀번호나 토큰을 넣지 않는다.
 
@@ -36,6 +36,7 @@
 
 | 호출 | HTTP와 본문 | Unity 동작 |
 |---|---|---|
+| 가입 | 400, `username_too_long` | 아이디를 8자 이내로 수정 |
 | 가입 | 409, `{"detail":"username_taken"}` | 아이디 입력란에 ‘이미 사용 중인 아이디입니다’ 표시 |
 | 로그인 | 401, `{"detail":"invalid_credentials"}` | 아이디와 비밀번호 확인 안내. 비활성 계정도 같은 응답 |
 | 인증 요청 | 401, `{"detail":"invalid_token"}` | 세션을 갱신하고 요청을 한 번 다시 보낸다. 갱신이 거부되면 로그인 화면으로 이동 |

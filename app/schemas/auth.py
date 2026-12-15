@@ -1,5 +1,6 @@
 from datetime import datetime
 
+from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
 
 
@@ -22,7 +23,14 @@ class LoginBody(BaseModel):
 
 
 class RegisterBody(LoginBody):
-    pass
+    username: str = Field(min_length=1, max_length=8)
+
+    @field_validator("username", mode="before")
+    @classmethod
+    def registration_length(cls, value):
+        if isinstance(value, str) and len(value) > 8:
+            raise HTTPException(400, detail="username_too_long")
+        return value
 
 
 class SessionLogin(LoginBody):

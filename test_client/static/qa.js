@@ -80,7 +80,7 @@ async function run() {
     row.querySelector("p").textContent = scenarios[i][1];
   });
   const runId = crypto.randomUUID().slice(0, 12);
-  const [a,b,c] = ["A","B","C"].map(letter => ({name:"qa_" + runId + "_" + letter}));
+  const [a,b,c] = ["A","B","C"].map(letter => ({name:letter + runId.slice(0, 7)}));
   const sockets = [];
   let forest, lake, fa, lb, aid, bid;
   let passed = 0;

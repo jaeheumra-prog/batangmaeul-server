@@ -98,6 +98,165 @@
             }
           }
         }
+      },
+      "delete": {
+        "tags": [
+          "Village"
+        ],
+        "summary": "Offline",
+        "operationId": "offline_api_v1_teams__team_id__members_me_seen_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/meeting_url": {
+      "put": {
+        "tags": [
+          "Village"
+        ],
+        "summary": "Set Meeting Url",
+        "operationId": "set_meeting_url_api_v1_teams__team_id__meeting_url_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MeetingLink"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/members/me/look": {
+      "put": {
+        "tags": [
+          "Village"
+        ],
+        "summary": "Save Look",
+        "operationId": "save_look_api_v1_teams__team_id__members_me_look_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MemberLook"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/teams/{team_id}/members/me/focus": {
@@ -192,6 +351,126 @@
             }
           }
         },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/schedules/{schedule_id}": {
+      "patch": {
+        "tags": [
+          "Village"
+        ],
+        "summary": "Edit Schedule",
+        "operationId": "edit_schedule_api_v1_teams__team_id__schedules__schedule_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "schedule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Schedule Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleEdit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Village"
+        ],
+        "summary": "Delete Schedule",
+        "operationId": "delete_schedule_api_v1_teams__team_id__schedules__schedule_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "schedule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Schedule Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Team Id"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -356,6 +635,16 @@
               }
             }
           },
+          "400": {
+            "description": "username_too_long",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
           "409": {
             "description": "username_taken",
             "content": {
@@ -390,7 +679,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/LoginBody"
+                "$ref": "#/components/schemas/SessionLogin"
               }
             }
           },
@@ -413,6 +702,47 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Refresh",
+        "operationId": "refresh_api_v1_auth_refresh_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessToken"
                 }
               }
             }
@@ -454,6 +784,136 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/me": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Admin Me",
+        "operationId": "admin_me_api_v1_admin_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserInfo"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/windows-release": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Status",
+        "operationId": "status_api_v1_admin_windows_release_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseStatus"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Report",
+        "operationId": "report_api_v1_admin_windows_release_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkerReport"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseStatus"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Request Build",
+        "operationId": "request_build_api_v1_admin_windows_release_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseStatus"
                 }
               }
             }
@@ -1757,6 +2217,166 @@
         }
       }
     },
+    "/api/v1/teams/{team_id}/notices/{notice_id}": {
+      "patch": {
+        "tags": [
+          "Notices"
+        ],
+        "summary": "Edit",
+        "operationId": "edit_api_v1_teams__team_id__notices__notice_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "notice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Notice Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoticeEdit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Notices"
+        ],
+        "summary": "Remove",
+        "operationId": "remove_api_v1_teams__team_id__notices__notice_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "notice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Notice Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/teams/{team_id}/notices/{notice_id}/check": {
       "put": {
         "tags": [
@@ -1893,69 +2513,16 @@
           }
         }
       }
-    },
-    "/api/v1/teams/{team_id}/members/me/look": {
-      "put": {
-        "tags": [
-          "Village"
-        ],
-        "summary": "Save Look",
-        "operationId": "save_look_api_v1_teams__team_id__members_me_look_put",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "team_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "maximum": 2147483647,
-              "minimum": 1,
-              "title": "Team Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MemberLook"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
     }
   },
   "components": {
     "schemas": {
       "AccessToken": {
         "properties": {
+          "is_admin": {
+            "type": "boolean",
+            "title": "Is Admin"
+          },
           "access_token": {
             "type": "string",
             "title": "Access Token"
@@ -1968,10 +2535,22 @@
           "expires_in": {
             "type": "integer",
             "title": "Expires In"
+          },
+          "refresh_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refresh Token"
           }
         },
         "type": "object",
         "required": [
+          "is_admin",
           "access_token",
           "expires_in"
         ],
@@ -2048,23 +2627,23 @@
       },
       "CreateNotice": {
         "properties": {
-          "client_request_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Client Request Id"
-          },
           "body_text": {
             "type": "string",
             "maxLength": 100,
             "minLength": 1,
             "title": "Body Text"
+          },
+          "client_request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Client Request Id"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "client_request_id",
-          "body_text"
+          "body_text",
+          "client_request_id"
         ],
         "title": "CreateNotice"
       },
@@ -2107,29 +2686,6 @@
           "invite_code"
         ],
         "title": "InviteInfo"
-      },
-      "LoginBody": {
-        "properties": {
-          "username": {
-            "type": "string",
-            "maxLength": 50,
-            "minLength": 1,
-            "title": "Username"
-          },
-          "password": {
-            "type": "string",
-            "minLength": 1,
-            "format": "password",
-            "title": "Password",
-            "writeOnly": true
-          }
-        },
-        "type": "object",
-        "required": [
-          "username",
-          "password"
-        ],
-        "title": "LoginBody"
       },
       "MailInfo": {
         "properties": {
@@ -2192,6 +2748,21 @@
         ],
         "title": "MailInfo"
       },
+      "MeetingLink": {
+        "properties": {
+          "meeting_url": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Meeting Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "meeting_url"
+        ],
+        "title": "MeetingLink"
+      },
       "MemberInfo": {
         "properties": {
           "member_id": {
@@ -2209,6 +2780,49 @@
           "member_name"
         ],
         "title": "MemberInfo"
+      },
+      "MemberLook": {
+        "properties": {
+          "house_kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "red",
+                  "log",
+                  "mushroom",
+                  "timber"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "House Kind"
+          },
+          "elf_kind": {
+            "type": "string",
+            "enum": [
+              "santa",
+              "stripe",
+              "hood"
+            ],
+            "title": "Elf Kind"
+          },
+          "elf_color": {
+            "type": "integer",
+            "maximum": 7.0,
+            "minimum": 0.0,
+            "title": "Elf Color"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "elf_kind",
+          "elf_color"
+        ],
+        "title": "MemberLook"
       },
       "MemberStatus": {
         "properties": {
@@ -2275,6 +2889,22 @@
           "is_owner"
         ],
         "title": "MyTeam"
+      },
+      "NoticeEdit": {
+        "properties": {
+          "body_text": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Body Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "body_text"
+        ],
+        "title": "NoticeEdit"
       },
       "NoticeInfo": {
         "properties": {
@@ -2444,11 +3074,28 @@
         ],
         "title": "Progress"
       },
+      "RefreshBody": {
+        "properties": {
+          "refresh_token": {
+            "type": "string",
+            "maxLength": 2048,
+            "minLength": 1,
+            "format": "password",
+            "title": "Refresh Token",
+            "writeOnly": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "refresh_token"
+        ],
+        "title": "RefreshBody"
+      },
       "RegisterBody": {
         "properties": {
           "username": {
             "type": "string",
-            "maxLength": 50,
+            "maxLength": 8,
             "minLength": 1,
             "title": "Username"
           },
@@ -2467,21 +3114,41 @@
         ],
         "title": "RegisterBody"
       },
-      "ScheduleInput": {
+      "ReleaseStatus": {
         "properties": {
           "request_id": {
-            "type": "string",
-            "format": "uuid",
+            "type": "integer",
             "title": "Request Id"
           },
-          "kind": {
+          "status": {
             "type": "string",
-            "enum": [
-              "deadline",
-              "meeting"
-            ],
-            "title": "Kind"
+            "title": "Status"
           },
+          "source_commit": {
+            "type": "string",
+            "title": "Source Commit"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "status",
+          "source_commit",
+          "version",
+          "detail"
+        ],
+        "title": "ReleaseStatus"
+      },
+      "ScheduleEdit": {
+        "properties": {
           "title": {
             "type": "string",
             "maxLength": 40,
@@ -2503,11 +3170,53 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "request_id",
-          "kind",
           "title",
           "start_at",
           "duration_min"
+        ],
+        "title": "ScheduleEdit"
+      },
+      "ScheduleInput": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "start_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start At"
+          },
+          "duration_min": {
+            "type": "integer",
+            "maximum": 32767.0,
+            "minimum": 0.0,
+            "title": "Duration Min"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "deadline",
+              "meeting"
+            ],
+            "title": "Kind"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "start_at",
+          "duration_min",
+          "request_id",
+          "kind"
         ],
         "title": "ScheduleInput"
       },
@@ -2548,6 +3257,34 @@
           "body_text"
         ],
         "title": "SendMail"
+      },
+      "SessionLogin": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Username"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "format": "password",
+            "title": "Password",
+            "writeOnly": true
+          },
+          "renewable": {
+            "type": "boolean",
+            "title": "Renewable",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "SessionLogin"
       },
       "StatusSnapshot": {
         "properties": {
@@ -2786,31 +3523,49 @@
         ],
         "title": "ValidationError"
       },
-      "MemberLook": {
+      "WorkerReport": {
         "properties": {
-          "elf_kind": {
+          "request_id": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Request Id"
+          },
+          "status": {
             "type": "string",
             "enum": [
-              "santa",
-              "stripe",
-              "hood"
+              "building",
+              "published",
+              "unchanged",
+              "failed"
             ],
-            "title": "Elf Kind"
+            "title": "Status"
           },
-          "elf_color": {
-            "type": "integer",
-            "maximum": 7.0,
-            "minimum": 0.0,
-            "title": "Elf Color"
+          "source_commit": {
+            "type": "string",
+            "pattern": "^([a-f0-9]{40})?$",
+            "title": "Source Commit"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 32,
+            "pattern": "^(v[0-9]+\\.[0-9]+\\.[0-9]+)?$",
+            "title": "Version"
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 160,
+            "title": "Detail"
           }
         },
-        "additionalProperties": false,
         "type": "object",
         "required": [
-          "elf_kind",
-          "elf_color"
+          "request_id",
+          "status",
+          "source_commit",
+          "version",
+          "detail"
         ],
-        "title": "MemberLook"
+        "title": "WorkerReport"
       }
     },
     "securitySchemes": {

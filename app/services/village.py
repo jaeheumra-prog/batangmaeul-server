@@ -1,13 +1,29 @@
-from sqlalchemy import text
+from fastapi import HTTPException
+from sqlalchemy import select, text
+from sqlalchemy.orm import Session
+
+from app.models import Member
+
+
+def authored_row(db: Session, member: Member, id_column, item_id: int):
+    model = id_column.class_
+    row = db.scalar(select(model).where(model.team_id == member.team_id, id_column == item_id).with_for_update())
+    if row is None:
+        raise HTTPException(404, detail="item_not_found")
+    if row.author_id != member.member_id:
+        raise HTTPException(403, detail="author_required")
+    return row
+
 
 # One PostgreSQL statement keeps the badge counts and their source rows in the same snapshot.
 STATE = text("""
 SELECT jsonb_build_object(
     'server_time', now(), 'my_id', :viewer,
-    'team', jsonb_build_object('id', t.team_id, 'name', t.team_name, 'size', t.size, 'meeting_url', t.meeting_url),
+    'team', jsonb_build_object('id', t.team_id, 'name', t.team_name, 'size', t.size, 'meeting_url', t.meeting_url,
+                               'supports_meeting_url_update', true),
     'members', (SELECT jsonb_agg(to_jsonb(m) ORDER BY slot) FROM (
         SELECT member_id AS id, member_name AS name, slot, coalesce(status_code, 'away') AS status,
-               status_since, status_until, focus_mode, last_seen, elf_kind, elf_color,
+               status_since, status_until, focus_mode, last_seen, elf_kind, elf_color, house_kind,
                (SELECT count(*) FROM tblmail WHERE to_member_id = member_id AND read_at IS NULL) AS unread
         FROM tblmembers WHERE team_id = t.team_id) m),
     'my_mail', coalesce((SELECT jsonb_agg(to_jsonb(m) ORDER BY id) FROM (
