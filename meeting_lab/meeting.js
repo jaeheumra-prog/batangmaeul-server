@@ -58,14 +58,23 @@ function remove(track, pub) {
 }
 async function changeTeam() {
     const expected = ++revision;
+    $('draft').disabled = $('provider').disabled = true;
     $('review').hidden = true;
     $('notes').value = $('notice').value = $('result').textContent = '';
     $('settings').hidden = true;
     const team = teams.find(t => t.team_id === Number($('teams').value));
     const features = await api(endpoint('/meeting-features'));
     if (expected !== revision) return;
-    $('draft').disabled = !features.ai_drafts;
-    $('draft').textContent = features.ai_drafts ? '메모를 OpenAI로 보내 초안 만들기' : 'AI 초안 · 서버 키 설정 후 사용 가능';
+    const providers = features.providers || {openai: features.ai_drafts};
+    for (const option of $('provider').options) {
+        const name = option.value === 'gemini' ? 'Gemini Flash-Lite' : 'OpenAI';
+        option.disabled = !providers[option.value];
+        option.textContent = option.disabled ? name + ' · 키 필요' : name;
+    }
+    const available = Array.from($('provider').options).find(option => !option.disabled);
+    if (available && !$('provider').selectedOptions[0]?.matches(':enabled')) $('provider').value = available.value;
+    $('draft').disabled = $('provider').disabled = !available;
+    $('draft').textContent = available ? '선택한 AI로 메모 보내기' : '서버 키 설정 후 사용 가능';
     if (team?.is_owner) {
         const state = await api(endpoint('/state'));
         if (expected !== revision) return;
@@ -135,7 +144,7 @@ action('screen', () => room.localParticipant.setScreenShareEnabled(!room.localPa
 action('draft', async () => {
     const expected = revision;
     $('review').hidden = true;
-    const data = await api(endpoint('/ai/meeting-draft'),'POST',{notes:$('notes').value});
+    const data = await api(endpoint('/ai/meeting-draft'),'POST',{notes:$('notes').value,provider:$('provider').value});
     if (revision !== expected) return;
     $('result').textContent = [data.summary, '결정 사항', ...data.decisions, '할 일', ...data.action_items].join('\n');
     $('notice').value = data.notice_draft;

@@ -4,7 +4,7 @@
 
 Windows 앱에서 마을에 입장해 **회의 광장 열기 → 회의 참가**를 누른다. 팀원도 같은 마을에서 참가한다. 카메라와 마이크는 각자 켜고, 화면 공유는 공유할 창이나 탭을 선택한다. 회의 패널을 닫으면 통화가 끝난다.
 
-운영 페이지는 https://13.51.242.46/meeting/ 이다. 기존 배포 스크립트가 팀 API와 LiveKit을 함께 배포한다. Lightsail의 IPv4 방화벽은 HTTPS 443, 미디어 UDP 7882와 TCP 7881을 허용한다. 운영 서버의 `~/elf-server/.env`에 `OPENAI_API_KEY`를 설정하고 API 컨테이너를 다시 배포하면 메모 초안 생성이 활성화된다.
+운영 페이지는 https://13.51.242.46/meeting/ 이다. 기존 배포 스크립트가 팀 API와 LiveKit을 함께 배포한다. Lightsail의 IPv4 방화벽은 HTTPS 443, 미디어 UDP 7882와 TCP 7881을 허용한다. 운영 서버의 `~/elf-server/.env`에서 `GEMINI_API_KEY`와 `OPENAI_API_KEY`를 각각 설정할 수 있다. 서버에 복사한 `set-meeting-key.py`를 SSH 터미널에서 `python3 ~/elf-server/set-meeting-key.py gemini` 또는 `python3 ~/elf-server/set-meeting-key.py openai`로 실행하면 입력값이 숨겨진다. API를 다시 배포하면 설정한 서비스가 회의 메모 선택란에 활성화된다. Gemini의 기본 모델은 `gemini-3.1-flash-lite`이고, 요금 등급은 키가 속한 Google 프로젝트에 따른다.
 
 Windows 한 대에서 로컬 FastAPI, PostgreSQL, LiveKit과 Edge 두 세션으로 팀 회의를 재현한다. Unity와 서버는 각각 experiment/team-meeting 브랜치를 사용한다.
 
@@ -42,7 +42,7 @@ FastAPI(18146), PostgreSQL(55473), LiveKit 입장(17880)은 루프백 주소를 
 
 1. 팀원이 로그인하면 FastAPI가 기존 팀 멤버십을 확인한다. POST /api/v1/teams/{team_id}/rtc/token은 해당 팀 방에 한정된 5분짜리 입장 토큰을 발급한다. LiveKit은 연결된 참여자와 트랙의 상태를 전달한다. 통화 종료와 화면 공유 중단은 트랙 이벤트로 반영한다.
 2. 브라우저가 동의를 받은 장치를 열고 카메라, 음성, 공유 영상을 별도 트랙으로 LiveKit에 발행한다. 수신자는 각 트랙을 구독한다. 이 구성은 개인 계정 없이 로컬에서 중계를 검증할 수 있다. 외부 팀 테스트에는 HTTPS 웹 주소, WSS, 네트워크에 맞춘 ICE/TURN 및 별도 미디어 서버가 필요하다. Unity에 영상을 직접 표시할 때는 Agora 등의 네이티브 SDK와 투명 창의 입력을 별도 검증한다. [LiveKit 로컬 서버](https://docs.livekit.io/transport/self-hosting/local/) · [화면 선택과 권한](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getDisplayMedia)
-3. AI는 입력창에 적은 메모만 사용한다. POST /api/v1/teams/{team_id}/ai/meeting-draft가 팀 권한과 6,000자 제한을 확인하고, 서버에서 Responses API를 호출한다. 한국어 요약, 결정 목록, 할 일 목록, 100자 이내 공지 초안을 검증한다. 팀당 분당 3회 제한은 이 실험의 단일 서버 프로세스 기준이다. 사용자가 공지를 수정하고 게시 버튼을 눌러야 기존 공지 API에 기록된다. 실제 호출을 사용하려면 실험용 .env에 OPENAI_API_KEY를 설정하고 **로컬 API 프로세스**를 재시작한다. OPENAI_MODEL로 구조화 출력을 지원하는 모델을 선택할 수 있다. [OpenAI 구조화 출력](https://developers.openai.com/api/docs/guides/structured-outputs)
+3. AI는 입력창에 적은 메모만 사용한다. POST /api/v1/teams/{team_id}/ai/meeting-draft가 팀 권한과 6,000자 제한을 확인하고, 서버에서 사용자가 선택한 Gemini 또는 OpenAI API를 호출한다. 한국어 요약, 결정 목록, 할 일 목록, 100자 이내 공지 초안을 검증한다. 팀당 분당 3회 제한은 이 실험의 단일 서버 프로세스 기준이다. 사용자가 공지를 수정하고 게시 버튼을 눌러야 기존 공지 API에 기록된다. 실제 호출을 사용하려면 실험용 .env에 GEMINI_API_KEY 또는 OPENAI_API_KEY를 설정하고 **로컬 API 프로세스**를 재시작한다. OPENAI_MODEL로 구조화 출력을 지원하는 모델을 선택할 수 있다. [OpenAI 구조화 출력](https://developers.openai.com/api/docs/guides/structured-outputs)
 4. 다음 확장으로는 현재 팀의 공지 및 일정 ID를 인용하는 주간 브리핑, 담당자와 기한이 모호하면 빈칸으로 보여주는 일정 초안이 적합하다. 음성 전사는 참가자별 동의, 전사 중 표시 및 철회 처리까지 설계한 뒤 별도의 음성 트랙 구독자로 붙인다.
 
 ## 검증 범위
