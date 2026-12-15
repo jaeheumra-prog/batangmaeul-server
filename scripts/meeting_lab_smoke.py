@@ -27,6 +27,8 @@ with sync_playwright() as pw:
     participants = []
     for name, password in accounts:
         page = browser.new_page()
+        # Exercise the draft UI with the simulated provider used below.
+        page.route("**/meeting-features", lambda route: route.fulfill(json={"ai_drafts": True}))
         page.goto(BASE + "/lab/")
         page.locator("#username").fill(name)
         page.locator("#password").fill(password)

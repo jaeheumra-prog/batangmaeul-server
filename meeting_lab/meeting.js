@@ -62,6 +62,10 @@ async function changeTeam() {
     $('notes').value = $('notice').value = $('result').textContent = '';
     $('settings').hidden = true;
     const team = teams.find(t => t.team_id === Number($('teams').value));
+    const features = await api(endpoint('/meeting-features'));
+    if (expected !== revision) return;
+    $('draft').disabled = !features.ai_drafts;
+    $('draft').textContent = features.ai_drafts ? '메모를 OpenAI로 보내 초안 만들기' : 'AI 초안 · 서버 키 설정 후 사용 가능';
     if (team?.is_owner) {
         const state = await api(endpoint('/state'));
         if (expected !== revision) return;
@@ -71,7 +75,7 @@ async function changeTeam() {
 }
 async function showWorkspace() {
     teams = await api('/api/v1/teams');
-    if (!teams.length) throw Error('실험용 앱에서 마을을 만들거나 참가하세요.');
+    if (!teams.length) throw Error('옆집엘프에서 마을을 만들거나 참가하세요.');
     $('teams').replaceChildren(...teams.map(t => new Option(t.team_name, t.team_id)));
     const preferred = new URLSearchParams(location.search).get('team');
     if (teams.some(t => String(t.team_id) === preferred)) $('teams').value = preferred;

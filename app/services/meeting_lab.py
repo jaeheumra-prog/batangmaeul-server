@@ -11,6 +11,7 @@ from app.schemas.meeting_lab import Draft
 
 
 class LabSettings(Settings):
+    livekit_url: str = "ws://127.0.0.1:17880"
     livekit_key: str
     livekit_secret: SecretStr
     openai_api_key: SecretStr | None = None
@@ -29,7 +30,7 @@ def ticket(member):
         "video": {"roomJoin": True, "room": f"elf-team-{member.team_id}",
                   "canPublish": True, "canSubscribe": True, "canPublishData": False},
     }, settings.livekit_secret.get_secret_value(), algorithm="HS256")
-    return {"url": "ws://127.0.0.1:17880", "token": token, "expires_at": now + 300}
+    return {"url": settings.livekit_url, "token": token, "expires_at": now + 300}
 
 
 async def draft(team_id, notes):

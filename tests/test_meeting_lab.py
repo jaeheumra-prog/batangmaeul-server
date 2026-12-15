@@ -33,8 +33,10 @@ def test_team_meeting(village, monkeypatch):
     memo = {"notes":"금요일에 발표 리허설"}
     assert client.post(private + "/ai/meeting-draft", headers=cara, json=memo).status_code == 404
     monkeypatch.setattr(lab.settings, "openai_api_key", None)
+    assert client.get(team + "/meeting-features", headers=alice).json() == {"ai_drafts": False}
     assert client.post(path, headers=alice, json=memo).status_code == 503
     monkeypatch.setattr(lab.settings, "openai_api_key", SecretStr("offline-test"))
+    assert client.get(team + "/meeting-features", headers=alice).json() == {"ai_drafts": True}
     sample = dict(summary="리허설", decisions=[], action_items=["발표 연습"], notice_draft="금요일 리허설")
     async def provider(self, url, *, headers, json):
         assert url == "https://api.openai.com/v1/responses" and json["store"] is False

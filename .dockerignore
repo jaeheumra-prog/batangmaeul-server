@@ -4,6 +4,8 @@
 !alembic.ini
 !app/
 !app/**
+!meeting_lab/
+!meeting_lab/**
 !migrations/
 !migrations/**
 **/__pycache__/

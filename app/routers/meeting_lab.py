@@ -9,6 +9,11 @@ from app.services import meeting_lab as lab
 router = APIRouter(prefix="/api/v1/teams/{team_id}")
 
 
+@router.get("/meeting-features")
+def features(member: MyMember):
+    return {"ai_drafts": bool(lab.settings.openai_api_key)}
+
+
 @router.post("/rtc/token")
 def rtc(member: MyMember, response: Response):
     response.headers["Cache-Control"] = "no-store"

@@ -1,5 +1,11 @@
 # 옆집엘프 회의 실험실
 
+## v0.1.8 정식판
+
+Windows 앱에서 마을에 입장해 **회의 광장 열기 → 회의 참가**를 누른다. 팀원도 같은 마을에서 참가한다. 카메라와 마이크는 각자 켜고, 화면 공유는 공유할 창이나 탭을 선택한다. 회의 패널을 닫으면 통화가 끝난다.
+
+운영 페이지는 https://13.51.242.46/meeting/ 이다. 기존 배포 스크립트가 팀 API와 LiveKit을 함께 배포한다. Lightsail의 IPv4 방화벽은 HTTPS 443, 미디어 UDP 7882와 TCP 7881을 허용한다. 운영 서버의 `~/elf-server/.env`에 `OPENAI_API_KEY`를 설정하고 API 컨테이너를 다시 배포하면 메모 초안 생성이 활성화된다.
+
 Windows 한 대에서 로컬 FastAPI, PostgreSQL, LiveKit과 Edge 두 세션으로 팀 회의를 재현한다. Unity와 서버는 각각 experiment/team-meeting 브랜치를 사용한다.
 
 ## 실행
