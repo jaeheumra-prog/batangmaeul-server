@@ -3,8 +3,10 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Path, Query, Response
 
 from app.dependencies import Database, MyMember
+from app.models import Notice
+from app.services.village import authored_row
 from app.schemas.auth import AuthError
-from app.schemas.notice import CheckInfo, CreateNotice, NoticeInfo
+from app.schemas.notice import CheckInfo, CreateNotice, NoticeEdit, NoticeInfo
 from app.services import notice as service
 
 
@@ -28,6 +30,21 @@ def create(body: CreateNotice, member: MyMember, db: Database, response: Respons
 def list_notices(member: MyMember, db: Database, before_id: Annotated[int | None, Query(ge=1, le=2147483647)] = None,
                  limit: Annotated[int, Query(ge=1, le=100)] = 30):
     return service.list_notices(db, member, before_id, limit)
+
+
+@router.patch("/{notice_id}")
+def edit(notice_id: int, body: NoticeEdit, member: MyMember, db: Database):
+    notice = authored_row(db, member, Notice.notice_id, notice_id)
+    notice.body_text = body.body_text
+    db.commit()
+    return {"ok": True}
+
+
+@router.delete("/{notice_id}")
+def remove(notice_id: int, member: MyMember, db: Database):
+    notice = authored_row(db, member, Notice.notice_id, notice_id)
+    service.delete(db, notice)
+    return {"ok": True}
 
 
 @router.put("/{notice_id}/check", response_model=CheckInfo)

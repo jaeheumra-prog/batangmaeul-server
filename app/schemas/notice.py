@@ -4,9 +4,8 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
-class CreateNotice(BaseModel):
+class NoticeEdit(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    client_request_id: UUID
     body_text: str = Field(min_length=1, max_length=100)
 
     @field_validator("body_text")
@@ -16,6 +15,10 @@ class CreateNotice(BaseModel):
             raise ValueError("Notice must contain text and cannot contain NUL")
         value.encode("utf-8")
         return value
+
+
+class CreateNotice(NoticeEdit):
+    client_request_id: UUID
 
 
 class NoticeInfo(BaseModel):

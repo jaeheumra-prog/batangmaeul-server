@@ -2,7 +2,9 @@
 
 근거는 개발 로그의 5쪽(개인 기본안), 6쪽(10개 테이블 ERD) 및 Phase 1 인계문이다. 12/11에 받은 바탕화면마을_DB.sql의 PostgreSQL 초안과 서버 연동 명세를 대조했다. 그림에 없는 복합 키·삭제 규칙의 실제 존재 여부는 SQL 대조가 필요하다.
 
-## 적용된 스키마 · revision 0011
+## 적용된 스키마 · revision 0012
+
+0012는 `tblmembers.house_kind`에 red, log, mushroom, timber 중 하나를 저장한다. 기존 행과 미선택 팀원은 NULL이다.
 
 0011은 `tblmembers`에 엘프 종류(`santa`, `stripe`, `hood`)와 색상 번호(0~7)를 추가한다. 선택 전에는 두 열 모두 NULL이며 여러 팀원이 같은 색을 저장할 수 있다.
 

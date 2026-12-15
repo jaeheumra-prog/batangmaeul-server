@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, HttpUrl, StringConstraints, field_validator
 
 
 def printable(value: str) -> str:
@@ -10,6 +10,20 @@ def printable(value: str) -> str:
 
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50), AfterValidator(printable)]
+
+
+class MeetingLink(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    meeting_url: str = Field(max_length=300)
+
+    @field_validator("meeting_url")
+    @classmethod
+    def valid_url(cls, value: str) -> str:
+        if value:
+            if not value.lower().startswith(("http://", "https://")) or any(c.isspace() for c in value) or not value.isprintable():
+                raise ValueError("Expected an HTTP or HTTPS URL")
+            HttpUrl(value)
+        return value
 
 
 class TeamCreate(BaseModel):
