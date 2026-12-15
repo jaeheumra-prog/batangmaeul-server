@@ -27,13 +27,14 @@ function controls() {
     $('teams').disabled = !!room;
     for (const id of ['audio','video','screen']) $(id).disabled = !connected;
     const p = room?.localParticipant;
-    $('audio').textContent = p?.isMicrophoneEnabled ? '마이크 끄기' : '마이크 켜기';
-    $('video').textContent = p?.isCameraEnabled ? '카메라 끄기' : '카메라 켜기';
-    $('screen').textContent = p?.isScreenShareEnabled ? '공유 중지' : '화면 공유';
+    $('audio').textContent = p?.isMicrophoneEnabled ? '마이크 켜짐' : '마이크 꺼짐';
+    $('video').textContent = p?.isCameraEnabled ? '카메라 켜짐' : '카메라 꺼짐';
+    $('screen').textContent = p?.isScreenShareEnabled ? '공유 중지' : '내 화면 공유';
     $('room-state').textContent = connected ? '회의 중' : room ? '연결 중…' : '입장 전';
     for (const [id, on] of [['audio', p?.isMicrophoneEnabled], ['video', p?.isCameraEnabled], ['screen', p?.isScreenShareEnabled]]) {
         $(id).setAttribute('aria-pressed', String(Boolean(on)));
     }
+    plaza.render(room);
     $('presence').textContent = connected ? '참가 중 · ' + [p, ...room.remoteParticipants.values()].map(v => v.name).join(', ') : '회의에 참가하면 마이크와 카메라를 켤 수 있어요.';
 }
 function attach(track, pub, participant) {
@@ -41,6 +42,7 @@ function attach(track, pub, participant) {
     const tile = document.createElement('figure');
     tile.id = 'track-' + pub.trackSid;
     tile.dataset.source = pub.source;
+    tile.hidden = pub.source === 'camera' && pub.isMuted;
     if ($(tile.id)) return;
     const media = track.attach();
     media.autoplay = true;
@@ -51,10 +53,17 @@ function attach(track, pub, participant) {
     caption.textContent = participant.name + ' · ' + (labels[pub.source] || '통화');
     tile.append(media, caption);
     $('tracks').append(tile);
+    if (pub.source === 'screen_share') plaza.addShare(pub.trackSid, participant, media);
 }
 function remove(track, pub) {
+    plaza.removeShare(pub.trackSid);
     track?.detach().forEach(el => el.remove());
     $('track-' + pub.trackSid)?.remove();
+}
+function mediaChanged(pub) {
+    const tile = $('track-' + pub.trackSid);
+    if (tile && pub.source === 'camera') tile.hidden = pub.isMuted;
+    controls();
 }
 async function changeTeam() {
     const expected = ++revision;
@@ -63,6 +72,12 @@ async function changeTeam() {
     $('notes').value = $('notice').value = $('result').textContent = '';
     $('settings').hidden = true;
     const team = teams.find(t => t.team_id === Number($('teams').value));
+    plaza.reset(team);
+    $('ai-hint').textContent = '';
+    const state = await api(endpoint('/state'));
+    if (expected !== revision) return;
+    plaza.setRoster(state);
+    void plaza.refreshLobby();
     const features = await api(endpoint('/meeting-features'));
     if (expected !== revision) return;
     const providers = features.providers || {openai: features.ai_drafts};
@@ -74,10 +89,9 @@ async function changeTeam() {
     const available = Array.from($('provider').options).find(option => !option.disabled);
     if (available && !$('provider').selectedOptions[0]?.matches(':enabled')) $('provider').value = available.value;
     $('draft').disabled = $('provider').disabled = !available;
-    $('draft').textContent = available ? '선택한 AI로 메모 보내기' : '서버 키 설정 후 사용 가능';
+    $('draft').textContent = 'AI로 정리';
+    $('ai-hint').textContent = available ? '' : '서버 키를 넣으면 AI 정리를 쓸 수 있어요.';
     if (team?.is_owner) {
-        const state = await api(endpoint('/state'));
-        if (expected !== revision) return;
         $('link').value = state.team.meeting_url || '';
         $('settings').hidden = false;
     }
@@ -122,9 +136,11 @@ action('join', async () => {
     current.on(E.TrackSubscribed, attach).on(E.TrackUnsubscribed, remove)
         .on(E.LocalTrackPublished, (pub,p) => { if (pub.track) attach(pub.track,pub,p); controls(); })
         .on(E.LocalTrackUnpublished, pub => { remove(pub.track,pub); controls(); })
+        .on(E.ActiveSpeakersChanged, () => plaza.render(room)).on(E.TrackMuted,mediaChanged).on(E.TrackUnmuted,mediaChanged)
+        .on(E.TrackPublished, controls).on(E.TrackUnpublished, controls)
         .on(E.ParticipantConnected,controls).on(E.ParticipantDisconnected,controls)
         .on(E.ConnectionStateChanged,controls).on(E.Disconnected, () => {
-            if (room === current) { room = null; $('tracks').replaceChildren(); controls(); }
+            if (room === current) { room = null; plaza.clearShares(); $('tracks').replaceChildren(); controls(); }
         });
     try {
         const ticket = await api(endpoint('/rtc/token'),'POST');
@@ -137,7 +153,7 @@ action('join', async () => {
         throw err;
     }
 });
-action('leave', async () => { const old = room; room = null; await old?.disconnect(); $('tracks').replaceChildren(); });
+action('leave', async () => { const old = room; room = null; await old?.disconnect(); plaza.clearShares(); $('tracks').replaceChildren(); });
 action('audio', () => room.localParticipant.setMicrophoneEnabled(!room.localParticipant.isMicrophoneEnabled));
 action('video', () => room.localParticipant.setCameraEnabled(!room.localParticipant.isCameraEnabled));
 action('screen', () => room.localParticipant.setScreenShareEnabled(!room.localParticipant.isScreenShareEnabled, {audio:false}));

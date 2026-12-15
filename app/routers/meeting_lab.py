@@ -15,6 +15,12 @@ def features(member: MyMember):
     return {"ai_drafts": openai, "providers": {"openai": openai, "gemini": bool(lab.settings.gemini_api_key)}}
 
 
+@router.get("/rtc/attendance")
+async def attendance(member: MyMember, response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    return await lab.attendance(member.team_id)
+
+
 @router.post("/rtc/token")
 def rtc(member: MyMember, response: Response):
     response.headers["Cache-Control"] = "no-store"

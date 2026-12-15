@@ -17,6 +17,8 @@ def test_team_meeting(village, monkeypatch):
     client, _, alice, bob, cara, forest, lake, ids = village
     team = f"/api/v1/teams/{forest['team_id']}"
     private = f"/api/v1/teams/{lake['team_id']}"
+    assert client.get(team + "/rtc/attendance").status_code == 401
+    assert client.get(private + "/rtc/attendance", headers=cara).status_code == 404
     assert client.post(team + "/rtc/token").status_code == 401
     assert client.post(private + "/rtc/token", headers=cara).status_code == 404
     issued = client.post(team + "/rtc/token", headers=alice)
