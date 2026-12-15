@@ -13,20 +13,27 @@ class Focus(Input):
 
 
 class MemberLook(Input):
+    house_kind: Literal["red", "log", "mushroom", "timber"] | None = None
     elf_kind: Literal["santa", "stripe", "hood"]
     elf_color: int = Field(strict=True, ge=0, le=7)
 
 
-class ScheduleInput(Input):
-    request_id: UUID
-    kind: Literal["deadline", "meeting"]
+class ScheduleEdit(Input):
     title: str = Field(min_length=1, max_length=40)
     start_at: AwareDatetime
     duration_min: int = Field(ge=0, le=32767)
 
+    def valid_for(self, kind: str) -> bool:
+        return (kind == "deadline") == (self.duration_min == 0)
+
+
+class ScheduleInput(ScheduleEdit):
+    request_id: UUID
+    kind: Literal["deadline", "meeting"]
+
     @model_validator(mode="after")
     def validate_duration(self):
-        if (self.kind == "deadline") != (self.duration_min == 0):
+        if not self.valid_for(self.kind):
             raise ValueError("마감은 0분, 회의는 1분 이상이어야 합니다")
         return self
 

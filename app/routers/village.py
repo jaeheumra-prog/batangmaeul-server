@@ -7,8 +7,9 @@ from sqlalchemy.dialects.postgresql import insert
 from app.dependencies import Database, MyMember
 from app.models import Member, Team
 from app.models.village import Bulb, Schedule, Together
-from app.schemas.village import BulbInput, Focus, MemberLook, Progress, ScheduleInput
-from app.services.village import STATE
+from app.schemas.village import BulbInput, Focus, MemberLook, Progress, ScheduleEdit, ScheduleInput
+from app.schemas.team import MeetingLink
+from app.services.village import STATE, authored_row
 
 router = APIRouter(prefix="/api/v1/teams/{team_id}", tags=["Village"])
 
@@ -26,10 +27,24 @@ def seen(member: MyMember, db: Database):
     return {"ok": True}
 
 
+@router.delete("/members/me/seen")
+def offline(member: MyMember, db: Database):
+    member.last_seen = None
+    db.commit()
+    return {"ok": True}
+
+
+@router.put("/meeting_url")
+def set_meeting_url(body: MeetingLink, member: MyMember, db: Database):
+    db.execute(update(Team).where(Team.team_id == member.team_id).values(meeting_url=body.meeting_url))
+    db.commit()
+    return {"ok": True}
+
+
 @router.put("/members/me/look")
 def save_look(body: MemberLook, member: MyMember, db: Database):
     db.execute(update(Member).where(Member.member_id == member.member_id)
-               .values(elf_kind=body.elf_kind, elf_color=body.elf_color))
+               .values(**body.model_dump(exclude_unset=True)))
     db.commit()
     return {"ok": True}
 
@@ -54,10 +69,27 @@ def schedule(body: ScheduleInput, member: MyMember, db: Database):
     return {"id": row.id}
 
 
+@router.patch("/schedules/{schedule_id}")
+def edit_schedule(schedule_id: int, body: ScheduleEdit, member: MyMember, db: Database):
+    row = authored_row(db, member, Schedule.id, schedule_id)
+    if not body.valid_for(row.kind):
+        raise HTTPException(422, detail="invalid_duration")
+    row.title, row.start_at, row.duration_min = body.title, body.start_at, body.duration_min
+    db.commit()
+    return {"ok": True}
+
+
+@router.delete("/schedules/{schedule_id}")
+def delete_schedule(schedule_id: int, member: MyMember, db: Database):
+    db.delete(authored_row(db, member, Schedule.id, schedule_id))
+    db.commit()
+    return {"ok": True}
+
+
 def require_leader(db, member):
     team = db.scalar(select(Team).where(Team.team_id == member.team_id).with_for_update())
     leader = db.scalar(select(func.min(Member.member_id)).where(Member.team_id == team.team_id,
-                       Member.last_seen >= func.clock_timestamp() - timedelta(seconds=120)))
+                       Member.last_seen >= func.clock_timestamp() - timedelta(seconds=60)))
     if leader != member.member_id:
         raise HTTPException(409, detail="현재 온라인 리더만 저장할 수 있습니다")
     return team

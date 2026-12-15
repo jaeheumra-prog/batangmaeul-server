@@ -25,6 +25,7 @@ class Member(Base):
         UniqueConstraint("team_id", "user_id", name="uq_member_team_user"),
         UniqueConstraint("team_id", "member_id", name="uq_member_team_member"),
         CheckConstraint("elf_kind IN ('santa', 'stripe', 'hood')", name="ck_member_elf_kind"),
+        CheckConstraint("house_kind IN ('red', 'log', 'mushroom', 'timber')", name="ck_member_house_kind"),
         CheckConstraint("elf_color BETWEEN 0 AND 7", name="ck_member_elf_color"),
     )
 
@@ -40,3 +41,4 @@ class Member(Base):
     member_name: Mapped[str] = mapped_column(String(50))
     elf_kind: Mapped[str | None] = mapped_column(String(6))
     elf_color: Mapped[int | None]
+    house_kind: Mapped[str | None] = mapped_column(String(8))

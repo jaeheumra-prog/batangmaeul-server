@@ -22,15 +22,15 @@ PASSWORD = "a disposable test passphrase"
 
 def test_account_flow(api):
     client, engine = api
-    data = {"username": "ForestElf", "password": PASSWORD}
+    data = {"username": "ForestEl", "password": PASSWORD}
     created = client.post(REGISTER, json={**data, "is_admin": True})
     assert created.status_code == 201
     profile = created.json()
     assert set(profile) == {"user_id", "username", "created_at"}
-    assert profile["username"] == "ForestElf"
-    data["username"] = "forestELF"
+    assert profile["username"] == "ForestEl"
+    data["username"] = "forestEL"
     assert client.post(REGISTER, json=data).status_code == 409
-    for username, password in [("unknown", PASSWORD), ("forestelf", PASSWORD.upper())]:
+    for username, password in [("unknown", PASSWORD), ("forestel", PASSWORD.upper())]:
         result = client.post(LOGIN, json={"username": username, "password": password})
         assert result.status_code == 401 and result.json()["detail"] == "invalid_credentials"
     login = client.post(LOGIN, json=data)
@@ -57,7 +57,7 @@ def test_account_flow(api):
 
 def test_renewable_session(api):
     client, engine = api
-    credentials = {"username": "ReturningElf", "password": PASSWORD}
+    credentials = {"username": "Returner", "password": PASSWORD}
     client.post(REGISTER, json=credentials).raise_for_status()
     assert "refresh_token" not in client.post(LOGIN, json=credentials).json()
     session = client.post(LOGIN, json=dict(credentials, renewable=True)).json()
@@ -100,7 +100,7 @@ def test_invalid_input_and_sessions(api):
 @pytest.mark.parametrize("password", ["가", "비" * 256])
 def test_password_lengths(api, password):
     client, _ = api
-    body = {"username": "LengthTest", "password": password}
+    body = {"username": "Length", "password": password}
     assert client.post(REGISTER, json=body).status_code == 201
     assert client.post(LOGIN, json=body).status_code == 200
     assert client.post(LOGIN, json={**body, "password": password + "!"}).status_code == 401
@@ -129,3 +129,15 @@ def test_existing_case_collision_preserves_accounts(test_db):
     with engine.connect() as conn:
         assert conn.scalar(text("SELECT version_num FROM alembic_version")) == "0001"
         assert conn.scalar(text("SELECT count(*) FROM tblusers")) == 2
+
+
+def test_registration_length_preserves_existing_login(api):
+    from app.services.auth import register
+    client, engine = api
+    old = {"username": "기존긴아이디123", "password": PASSWORD}
+    for name in (old["username"], "x" * 51):
+        result = client.post(REGISTER, json={**old, "username": name})
+        assert result.status_code == 400 and result.json()["detail"] == "username_too_long"
+    with Session(engine) as db:
+        register(db, old["username"], PASSWORD)
+    assert client.post(LOGIN, json=old).is_success

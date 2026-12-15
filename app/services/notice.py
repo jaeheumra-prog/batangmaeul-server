@@ -1,4 +1,4 @@
-from sqlalchemy import func, select
+from sqlalchemy import delete as delete_rows, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -41,8 +41,15 @@ def list_notices(db: Session, member: Member, before_id: int | None, limit: int)
     return db.execute(query.order_by(Notice.notice_id.desc()).limit(limit)).mappings().all()
 
 
+def delete(db: Session, notice: Notice):
+    db.execute(delete_rows(NoticeCheck).where(NoticeCheck.notice_id == notice.notice_id))
+    db.delete(notice)
+    db.commit()
+
+
 def confirm(db: Session, member: Member, notice_id: int):
-    if db.scalar(select(Notice.notice_id).where(Notice.team_id == member.team_id, Notice.notice_id == notice_id)) is None:
+    target = select(Notice.notice_id).where(Notice.team_id == member.team_id, Notice.notice_id == notice_id)
+    if db.scalar(target.with_for_update(read=True, key_share=True)) is None:
         return None
     statement = insert(NoticeCheck).values(team_id=member.team_id, member_id=member.member_id, notice_id=notice_id)
     db.execute(statement.on_conflict_do_nothing(constraint="uq_notice_check_member"))

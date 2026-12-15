@@ -13,7 +13,7 @@ router = APIRouter(prefix="/api/v1", tags=["Authentication"])
 
 @router.post(
     "/auth/register", response_model=UserInfo, status_code=201,
-    responses={409: {"model": AuthError, "description": "username_taken"}},
+    responses={400: {"model": AuthError, "description": "username_too_long"}, 409: {"model": AuthError, "description": "username_taken"}},
 )
 def register(body: RegisterBody, db: Database):
     try:
