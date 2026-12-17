@@ -43,6 +43,22 @@ aside {border-left:1px dashed #c69b73;padding-left:9px}
 .elf {position:absolute;bottom:3px;left:50%;width:64px;height:64px;margin-left:-32px;background-image:url("art/seated-elves.png");background-size:800% 300%;animation:arrive .35s ease-out}
 @keyframes arrive {from {transform:translate(-10px,-4px);opacity:.2}}
 .fire {width:9%;max-width:54px;object-fit:contain}
+.picnic {position:absolute;inset:0;z-index:2;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:12px 6px;background:linear-gradient(transparent 20%,#1a162edd);image-rendering:pixelated}
+.stage:has(.picnic) #seats {visibility:hidden}
+.picnic-message {max-width:95%;padding:8px 14px;margin-bottom:14px;border:6px solid transparent;border-image:url("art/ui_input.png") 8 fill / 6px;color:#603e29;font-size:16px;text-align:center}
+.picnic-scene {display:flex;align-items:flex-end;justify-content:center;width:100%;gap:clamp(0px,1vw,10px)}
+.picnic-guest {position:relative;flex:0 1 64px;height:80px;min-width:0}
+.picnic-elf {position:absolute;bottom:0;left:50%;margin-left:-32px;width:64px;height:64px;background:url("art/seated-elves.png");background-size:800% 300%;animation:picnic-bounce .8s ease-in-out infinite alternate}
+.picnic-stick {position:absolute;bottom:16px;left:50%;width:44px;height:20px;transform-origin:0 50%;transform:rotate(-30deg);animation:picnic-roast 1s ease-in-out infinite alternate}
+.picnic-stick img {display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.picnic-guest.right .picnic-stick {left:auto;right:50%;transform-origin:100% 50%;animation-name:picnic-roast-right}
+.picnic-guest.right .picnic-stick img {transform:scaleX(-1)}
+.picnic-fire {width:clamp(32px,10%,66px);height:78px;object-fit:contain;filter:drop-shadow(0 0 10px #ffae5b);animation:picnic-glow .55s ease-in-out infinite alternate}
+@keyframes picnic-bounce {to {transform:translateY(-3px)}}
+@keyframes picnic-roast {to {transform:rotate(-15deg)}}
+@keyframes picnic-roast-right {from {transform:rotate(30deg)}to {transform:rotate(15deg)}}
+@keyframes picnic-glow {to {filter:drop-shadow(0 0 18px #ffae5b)}}
+@media(prefers-reduced-motion:reduce){.picnic-elf,.picnic-stick,.picnic-fire{animation:none}.picnic-guest.right .picnic-stick{transform:rotate(20deg)}}
 .name {position:absolute;bottom:59px;left:50%;transform:translateX(-50%);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:white;border:4px solid transparent;border-image:url("art/ui_nameplate.png") 9 14 fill / 5px;font-size:11px;line-height:1.1;padding:1px 2px}
 .absent .name {opacity:.55;bottom:17px}
 .talking .name {border-image-source:url("art/ui_nameplate_talk.png")}
@@ -95,3 +111,42 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
 .resize-grip.s,.resize-grip.sw,.resize-grip.se {bottom:0}
 .resize-grip.e,.resize-grip.ne,.resize-grip.se {right:0}
 .resize-grip.w,.resize-grip.nw,.resize-grip.sw {left:0}
+.egg-filter-defs {position:absolute;width:0;height:0;pointer-events:none}
+body.egg-wireframe {background:#0b2028}
+.egg-wireframe main,.egg-wireframe #viewer {filter:url("#egg-wire")}
+.egg-wire-grid {position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(#8bffd326 1px,transparent 1px),linear-gradient(90deg,#8bffd326 1px,transparent 1px);background-size:24px 24px}
+/* Original CAU mascot, scaled proportionally. https://www.cau.ac.kr/cms/FR_CON/index.do?CONTENTS_NO=1&MENU_ID=2540&P_TAB_NO=2 */
+.egg-puang .elf,.egg-puang .picnic-elf {background-image:url("art/puang.png")!important;background-position:center!important;background-size:contain!important;background-repeat:no-repeat;image-rendering:auto}
+.egg-rajaeheum .elf::after,.egg-rajaeheum .picnic-elf::after {content:"그는 신이야";position:absolute;bottom:90px;left:50%;transform:translateX(-50%);white-space:nowrap;border:5px solid transparent;border-image:url("art/ui_input.png") 8 fill / 5px;padding:3px 6px;font:12px Galmuri,sans-serif;color:#603e29}
+.egg-github {position:absolute;top:14px;left:50%;transform:translateX(-50%);max-width:96%;z-index:5;padding:5px 9px;border:5px solid transparent;border-image:url("art/ui_input.png") 8 fill / 5px;background:none;text-align:center;overflow-wrap:anywhere}
+.egg-github a {color:#245540;font-size:13px}
+.egg-github button {font-size:11px;margin-left:5px}
+.egg-piano {position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);width:min(360px,78%);z-index:4;pointer-events:none;padding:8px 10px;background:#fff1d9;color:#573e33;border:3px solid #775447;border-radius:4px;box-shadow:0 6px 20px #0004}
+.egg-piano-caption {text-align:center;font-size:13px;margin-bottom:4px}
+.egg-piano picture {display:block}
+.egg-piano-motion {display:block;width:100%;max-height:280px;object-fit:contain;image-rendering:auto}
+@media(max-width:480px){.egg-github a{font-size:11px}.egg-piano{top:44%}.egg-rajaeheum .elf::after,.egg-rajaeheum .picnic-elf::after{font-size:10px;padding:2px 3px}}
+@media(max-width:480px){
+    .egg-piano {top:44%;padding:6px 8px}
+    .egg-piano-caption {font-size:11px;margin-bottom:3px}
+    .egg-piano-motion {max-height:145px}
+    .egg-rajaeheum .egg-piano {top:46%}
+    .egg-rajaeheum .egg-piano-motion {max-height:105px}
+    .egg-rajaeheum .elf::after,.egg-rajaeheum .picnic-elf::after {font-size:8px;padding:1px 2px;border-width:3px;bottom:82px}
+}
+
+.egg-ending {position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden;background:linear-gradient(#121023f5,#211a35ed);color:#fff0dc;animation:egg-ending-fade 22s linear both}
+.egg-ending-logo {position:absolute;top:5%;left:50%;transform:translateX(-50%);width:min(230px,52%);height:20%;object-fit:contain;image-rendering:auto}
+.egg-credits-window {position:absolute;top:30%;bottom:9%;left:5%;right:5%;overflow:hidden;mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
+.egg-credits-roll {position:absolute;left:0;width:100%;top:100%;text-align:center;animation:egg-credits-scroll 18s linear 1s both}
+.egg-credit-group {margin:0 0 38px}
+.egg-credit-role {margin:0 0 10px;font-size:clamp(12px,1.5vw,17px);line-height:1.5;color:#cfbca9}
+.egg-credit-names {margin:0;font-size:clamp(18px,2.1vw,25px);line-height:1.6;color:#fff7e8}
+@keyframes egg-credits-scroll {from{top:100%;transform:translateY(0)}to{top:0;transform:translateY(-100%)}}
+@keyframes egg-ending-fade {0%,100%{opacity:0}5%,93%{opacity:1}}
+@media(max-width:480px){.egg-credit-group{margin-bottom:22px}.egg-credit-role{margin-bottom:6px}}
+@media(prefers-reduced-motion:reduce){
+    .egg-ending{animation:none}
+    .egg-credits-window{overflow-y:auto;pointer-events:auto;mask-image:none}
+    .egg-credits-roll{position:static;animation:none}
+}

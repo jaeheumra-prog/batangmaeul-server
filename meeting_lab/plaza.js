@@ -81,9 +81,11 @@ const plaza = (() => {
         seats.replaceChildren(row);
     }
     function reset(team) {
+        stopPicnic();
         generation++; lastPoll = 0; members = []; capacity = 0; lobby = null; signature = null;
         memoKey = team ? 'meeting-notes/' + team.team_id + '/' + team.my_member_id : null;
         try { el('notes').value = memoKey ? localStorage.getItem(memoKey) || '' : ''; } catch {}
+        easterEggs.reset(Boolean(memoKey));
         updateSave(); render(null);
     }
     function setRoster(state) {
@@ -99,8 +101,49 @@ const plaza = (() => {
         if (expected === generation && !room) { lobby = participants; render(null); }
     }
     setInterval(refreshLobby, 5000);
+    let picnic;
+    function stopPicnic() {
+        picnic?.remove();
+        picnic = null;
+    }
+    function showPicnic() {
+        if (picnic) return;
+        picnic = document.createElement('div');
+        picnic.className = 'picnic';
+        const message = document.createElement('div');
+        message.className = 'picnic-message';
+        message.setAttribute('role', 'status');
+        message.textContent = '이 안건은 맛있네요';
+        const scene = document.createElement('div');
+        scene.className = 'picnic-scene';
+        scene.setAttribute('aria-hidden', 'true');
+        const guests = members.length ? members.slice(0, 6) : [{}, {}, {}];
+        guests.forEach((member, i) => {
+            if (i === Math.floor(guests.length / 2)) {
+                const fire = image('village_fire_02');
+                fire.className = 'picnic-fire';
+                scene.append(fire);
+            }
+            const guest = document.createElement('span');
+            guest.className = i >= Math.floor(guests.length / 2) ? 'picnic-guest right' : 'picnic-guest';
+            const elf = document.createElement('span');
+            elf.className = 'picnic-elf';
+            const kind = Math.max(0, ['santa', 'stripe', 'hood'].indexOf(member.elf_kind || 'santa'));
+            const color = member.elf_color ?? i % 8;
+            elf.style.backgroundPosition = (color * 100 / 7) + '% ' + (kind * 50) + '%';
+            const stick = document.createElement('span');
+            stick.className = 'picnic-stick';
+            stick.append(image('marshmallow-skewer'));
+            guest.append(elf, stick);
+            scene.append(guest);
+        });
+        picnic.append(message, scene);
+        el('seats').closest('.stage').append(picnic);
+
+    }
     function updateSave() { el('save-memo').disabled = !memoKey || !el('notes').value.trim(); }
     el('notes').addEventListener('input', updateSave);
+
     el('save-memo').onclick = () => {
         try { localStorage.setItem(memoKey, el('notes').value); el('status').textContent = '이 기기에 회의 메모를 저장했어요.'; }
         catch { el('status').textContent = '이 기기에 메모를 저장할 수 없어요.'; }
@@ -147,5 +190,5 @@ const plaza = (() => {
     for (const event of ['pointermove','pointerdown','keydown','focusin']) viewer.addEventListener(event,wake);
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && activeShare) closeView(); });
     document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) closeView(); });
-    return {render,reset,setRoster,refreshLobby,addShare,removeShare,clearShares() { lobby = null; for (const id of shares.keys()) removeShare(id); }};
+    return {render,reset,setRoster,refreshLobby,addShare,removeShare,setPicnic(on) { if (on) showPicnic(); else stopPicnic(); },clearShares() { lobby = null; for (const id of shares.keys()) removeShare(id); }};
 })();

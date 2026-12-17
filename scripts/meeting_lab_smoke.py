@@ -71,6 +71,31 @@ with sync_playwright() as pw:
         sender.locator("#publish").click()
     assert posted.value.ok
     expect(sender.locator("#status")).to_contain_text("공지 게시")
+    # Easter eggs use completed memo lines and can be toggled off with the next matching line.
+    notes = sender.locator("#notes")
+    for phrase, selector in [
+        ("grlab", "body.egg-wireframe"),
+        ("chung-ang", "body.egg-puang"),
+        ("rajaeheum", ".egg-github"),
+        ("repiano", ".egg-piano"),
+        ("회의 말고 회식", ".picnic"),
+    ]:
+        notes.fill(phrase)
+        expect(sender.locator(selector)).to_have_count(1)
+        notes.fill(phrase + "\n" + phrase)
+        expect(sender.locator(selector)).to_have_count(0)
+        notes.fill("")
+    notes.fill("art&tec")
+    notes.evaluate("(e) => { e.value='art&tech'; e.dispatchEvent(new InputEvent('input', {bubbles:true,isComposing:true})); }")
+    expect(sender.locator(".egg-ending")).to_have_count(0)
+    notes.dispatch_event("compositionend", {"data":"h"})
+    expect(sender.locator(".egg-ending")).to_have_count(1)
+    notes.dispatch_event("input")
+    expect(sender.locator(".egg-ending")).to_have_count(1)
+    expect(sender.locator(".egg-credit-names")).to_have_text(["라재흠", "송윤호, 이준원", "권지연 이채영"])
+    notes.fill("art&tech\nart&tech")
+    expect(sender.locator(".egg-ending")).to_have_count(0)
+    print("PASS six memo Easter eggs, toggles, IME and ending credits")
     browser.close()
 Path(".lab/demo.txt").write_text("\n".join(f"{u}  {p}" for u,p in accounts), encoding="utf-8")
 print("PASS 2 participants, concurrent microphone/camera/display, stop and leave.")
