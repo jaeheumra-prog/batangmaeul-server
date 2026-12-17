@@ -145,8 +145,11 @@ const plaza = (() => {
     el('notes').addEventListener('input', updateSave);
 
     el('save-memo').onclick = () => {
-        try { localStorage.setItem(memoKey, el('notes').value); el('status').textContent = '이 기기에 회의 메모를 저장했어요.'; }
-        catch { el('status').textContent = '이 기기에 메모를 저장할 수 없어요.'; }
+        if (!memoKey) return;
+        try { localStorage.setItem(memoKey, el('notes').value); }
+        catch { el('status').textContent = '이 기기에 메모를 저장할 수 없어요.'; return; }
+        const changes = easterEggs.applySaved();
+        el('status').textContent = '이 기기에 회의 메모를 저장했어요.' + (changes.length ? ' ' + changes.join(' · ') : '');
     };
     function wake() {
         viewer.classList.remove('idle'); clearTimeout(idleTimer);

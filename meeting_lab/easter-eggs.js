@@ -3,7 +3,7 @@ const easterEggs = (() => {
     const stage = document.querySelector('.stage');
     const commands = ['grlab', 'art&tech', 'chung-ang', 'rajaeheum', 'repiano', '회의 말고 회식'];
     const active = new Set();
-    let previous = new Map(), enabled = false, creditsTimer;
+    let enabled = false, creditsTimer;
     const nodes = new Map();
 
     // This filter changes rendered pixels. Source images and media tracks keep their original data.
@@ -139,27 +139,22 @@ const easterEggs = (() => {
             break;
         }
     }
-    function check() {
-        const next = counts();
-        if (enabled) {
-            for (const command of commands) {
-                const added = (next.get(command) || 0) - (previous.get(command) || 0);
-                if (added > 0 && added % 2 === 1) {
-                    const on = !active.has(command);
-                    if (on) active.add(command);
-                    else active.delete(command);
-                    setEffect(command, on);
-                }
-            }
+    return {applySaved() {
+        if (!enabled) return [];
+        const changes = [];
+        // Each recognized command toggles once per successful save, even when
+        // pasted twice or saved again without changing the text.
+        for (const command of counts().keys()) {
+            const on = !active.has(command);
+            if (on) active.add(command);
+            else active.delete(command);
+            setEffect(command, on);
+            changes.push(command + ' ' + (on ? '켜짐' : '꺼짐'));
         }
-        previous = next;
-    }
-    notes.addEventListener('input', event => { if (!event.isComposing) check(); });
-    notes.addEventListener('compositionend', check);
-    return {reset(allow) {
+        return changes;
+    }, reset(allow) {
         for (const command of active) setEffect(command, false);
         active.clear();
         enabled = allow;
-        previous = counts();
     }};
 })();

@@ -66,7 +66,7 @@ class Handler(SimpleHTTPRequestHandler):
             headers = {}
             if phase == "repair" and "qa_assets=current" not in self.headers.get("Cookie", ""):
                 headers = {"Clear-Site-Data": '"cache"', "Set-Cookie": "qa_assets=current; Path=/; HttpOnly; SameSite=Lax"}
-            self.respond([{"team_id": 1, "my_member_id": 1, "team_name": "캐시 검사", "is_owner": False}], headers=headers)
+            self.respond([{"team_id": i, "my_member_id": i, "team_name": "캐시 검사 " + str(i), "is_owner": False} for i in (1, 2)], headers=headers)
         elif path.endswith("/state"):
             self.respond({"team": {"size": 5}, "members": [{"id": 1, "slot": 0, "name": "테스트"}]})
         elif path.endswith("/meeting-features"):
@@ -113,10 +113,43 @@ try:
         ]:
             notes.fill("")
             notes.press_sequentially(command)
-            expect(page.locator(selector)).to_have_count(1)
-            notes.press("Enter")
-            notes.press_sequentially(command)
             expect(page.locator(selector)).to_have_count(0)
+            notes.dispatch_event("compositionend")
+            expect(page.locator(selector)).to_have_count(0)
+            page.locator("#save-memo").click()
+            expect(page.locator(selector)).to_have_count(1)
+            expect(page.locator("#status")).to_contain_text("켜짐")
+            page.locator("#save-memo").click()  # Identical text, explicit second save.
+            expect(page.locator(selector)).to_have_count(0)
+            expect(page.locator("#status")).to_contain_text("꺼짐")
+        notes.fill("grlab\nGRLAB")  # Duplicates toggle once in a save.
+        page.locator("#save-memo").click()
+        expect(page.locator("body.egg-wireframe")).to_have_count(1)
+        notes.fill("ordinary memo")
+        page.locator("#save-memo").click()
+        expect(page.locator("body.egg-wireframe")).to_have_count(1)
+        notes.fill("grlab")
+        # Failed memo persistence must not toggle the effect or claim success.
+        page.evaluate("() => {window.qaSetItem = Storage.prototype.setItem; Storage.prototype.setItem = function(){throw Error('quota')};}")
+        page.locator("#save-memo").click()
+        expect(page.locator("body.egg-wireframe")).to_have_count(1)
+        expect(page.locator("#status")).to_contain_text("저장할 수 없어요")
+        page.evaluate("() => {Storage.prototype.setItem = window.qaSetItem;}")
+        page.locator("#save-memo").click()
+        expect(page.locator("body.egg-wireframe")).to_have_count(0)
+        notes.fill("repiano\nchung-ang\nrajaeheum")
+        page.locator("#save-memo").click()
+        expect(page.locator(".egg-piano")).to_have_count(1)
+        expect(page.locator(".egg-github")).to_have_count(1)
+        expect(page.locator("body.egg-puang")).to_have_count(1)
+        page.wait_for_function("document.querySelector('.egg-piano-motion').naturalWidth > 0")
+        page.locator("#teams").select_option("2")
+        expect(page.locator(".egg-piano,.egg-github,body.egg-puang")).to_have_count(0)
+        page.locator("#teams").select_option("1")
+        expect(notes).to_have_value("repiano\nchung-ang\nrajaeheum")
+        expect(page.locator(".egg-piano,.egg-github,body.egg-puang")).to_have_count(0)
+        page.locator("#save-memo").click()
+        expect(page.locator(".egg-piano")).to_have_count(1)
         # The real app also kept the HTML itself fresh in its cache. Updating
         # asset URLs and response cache headers alone cannot reach that client.
         context = browser.new_context()
@@ -136,13 +169,15 @@ try:
         phase = "fixed"
         open_panel()  # Next panel opening downloads the current HTML.
         page.locator("#notes").fill("grlab")
+        expect(page.locator("body.egg-wireframe")).to_have_count(0)
+        page.locator("#save-memo").click()
         expect(page.locator("body.egg-wireframe")).to_have_count(1)
-        assert page.evaluate("localStorage.getItem('meeting-notes/1/1')") == "keep my memo"
+        assert page.evaluate("localStorage.getItem('meeting-notes/1/1')") == "grlab"
         assert any(cookie["name"] == "qa_assets" for cookie in context.cookies())
         print("PASS: legacy HTML evicted on team fetch; next opening works; memo storage and cookies preserved")
         assert not writes, writes
         assert not errors, errors
         browser.close()
-        print("PASS: upgrade bypasses stale cache; all six commands toggle while typing; no API writes")
+        print("PASS: six commands toggle only on successful save, repeat save, duplicates, combined effects, team reset, restored memo, storage failure; no API writes")
 finally:
     server.shutdown()
