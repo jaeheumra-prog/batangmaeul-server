@@ -44,6 +44,13 @@ app.include_router(notice_router)
 async def server_time(request: Request, call_next):
     response = await call_next(request)
     response.headers["X-Server-Time"] = datetime.now(timezone.utc).isoformat()
+    # WebView2 retains heuristic caches between panel openings. Revalidate the
+    # meeting shell and scripts together so old plaza.js cannot disable new eggs.
+    path = request.url.path
+    if (path == "/meeting" or path.startswith("/meeting/") or
+            path == "/lab" or path.startswith("/lab/")):
+        if path.endswith((".js", ".css", ".html", "/")) or path in {"/meeting", "/lab"}:
+            response.headers["Cache-Control"] = "no-cache"
     return response
 
 

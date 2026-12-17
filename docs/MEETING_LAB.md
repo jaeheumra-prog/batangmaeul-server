@@ -8,6 +8,14 @@ Windows 앱에서 마을에 입장해 **회의 광장 열기 → 회의 참가**
 
 Windows 한 대에서 로컬 FastAPI, PostgreSQL, LiveKit과 Edge 두 세션으로 팀 회의를 재현한다. Unity와 서버는 각각 experiment/team-meeting 브랜치를 사용한다.
 
+## 회의 메모 이스터에그와 캐시 수정 (2026-12-17)
+
+회의 광장 오른쪽 회의 메모에 `grlab`, `art&tech`, `chung-ang`, `rajaeheum`, `repiano`, `회의 말고 회식`을 한 줄에 하나씩 입력하면 효과가 켜진다. 다음 줄에 같은 문구를 다시 입력하면 꺼진다. AI 정리나 저장 버튼은 필요하지 않다. 엘프 변신과 말풍선은 회의 광장에 표시되는 엘프에 적용한다.
+
+이전 `plaza.js`가 WebView2 캐시에 남으면 새 이스터에그 스크립트가 로드되어도 활성화되지 않는 혼합 버전을 재현했다. HTML의 CSS·JS URL에 버전을 붙이고 운영 `/meeting/` 및 실험 `/lab/`의 HTML·JS·CSS에 `Cache-Control: no-cache`를 적용한다. 이미지·GIF 캐시는 유지한다. 이미 열린 회의 패널은 닫았다가 다시 열어야 한다.
+
+`uv run --with playwright python scripts/meeting_easter_cache_smoke.py`는 독립 로컬 HTTP 서버와 가상 API 응답으로 이전 스크립트를 캐시에 보관한 뒤 문제를 재현한다. 캐시를 지우지 않고 수정본으로 이동해 여섯 명령을 실제 키 입력으로 켜고 끄며 DB·AI 쓰기 요청이 없음을 확인한다. API 미들웨어 별도 검사에서도 HTML·JS·CSS 재검증과 이미지·상태 응답의 기존 캐시 동작을 확인했다.
+
 ## 실행
 
 이 PC에서는 http://127.0.0.1:18146/lab/ 을 연다. .lab/demo.txt의 각 줄은 한 테스트 계정의 아이디와 비밀번호다. 일반 창과 InPrivate 창에 서로 다른 계정으로 로그인한 뒤 같은 마을에서 **회의 참가**를 누른다. 마이크와 카메라는 각각 켤 수 있고, **화면 공유**에서 창·화면·탭을 선택한다. 같은 공간에서 스피커 두 개를 쓸 때는 이어폰으로 소리가 되먹임되는 것을 피할 수 있다.
