@@ -12,9 +12,11 @@ Windows 한 대에서 로컬 FastAPI, PostgreSQL, LiveKit과 Edge 두 세션으�
 
 회의 광장 오른쪽 회의 메모에 `grlab`, `art&tech`, `chung-ang`, `rajaeheum`, `repiano`, `회의 말고 회식`을 한 줄에 하나씩 입력하면 효과가 켜진다. 다음 줄에 같은 문구를 다시 입력하면 꺼진다. AI 정리나 저장 버튼은 필요하지 않다. 엘프 변신과 말풍선은 회의 광장에 표시되는 엘프에 적용한다.
 
-이전 `plaza.js`가 WebView2 캐시에 남으면 새 이스터에그 스크립트가 로드되어도 활성화되지 않는 혼합 버전을 재현했다. HTML의 CSS·JS URL에 버전을 붙이고 운영 `/meeting/` 및 실험 `/lab/`의 HTML·JS·CSS에 `Cache-Control: no-cache`를 적용한다. 이미지·GIF 캐시는 유지한다. 이미 열린 회의 패널은 닫았다가 다시 열어야 한다.
+이전 `plaza.js`가 WebView2 캐시에 남으면 새 이스터에그 스크립트가 로드되어도 활성화되지 않는 혼합 버전을 재현했다. HTML의 CSS·JS URL에 버전을 붙이고 운영 `/meeting/` 및 실험 `/lab/`의 HTML·JS·CSS에 `Cache-Control: no-cache`를 적용한다.
 
-`uv run --with playwright python scripts/meeting_easter_cache_smoke.py`는 독립 로컬 HTTP 서버와 가상 API 응답으로 이전 스크립트를 캐시에 보관한 뒤 문제를 재현한다. 캐시를 지우지 않고 수정본으로 이동해 여섯 명령을 실제 키 입력으로 켜고 끄며 DB·AI 쓰기 요청이 없음을 확인한다. API 미들웨어 별도 검사에서도 HTML·JS·CSS 재검증과 이미지·상태 응답의 기존 캐시 동작을 확인했다.
+추가로 실제 앱 캐시에서 `sdk.js`, `sky.js`, `plaza.js`, `meeting.js`만 포함한 이전 HTML을 확인했다. 이 HTML 자체가 아직 유효한 캐시로 남으면 서버 요청이 없어 앞선 수정이 적용되지 않는다. 동일 출처 브라우저의 인증된 팀 목록 조회에 자산 버전 쿠키가 없으면 `Clear-Site-Data: "cache"`를 한 번 전송한다. 쿠키·localStorage·메모는 삭제하지 않는다. 다음 조회는 캐시 정리를 반복하지 않는다. 기존 앱은 창을 닫고 열어 3초 기다린 뒤 다시 닫고 열면 첫 열기에서 캐시가 정리되고 다음 열기에서 최신 HTML을 받는다. 새 페이지를 받은 뒤에는 CSS·JS 재검증이 계속 적용된다. [헤더 동작](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Clear-Site-Data)
+
+`uv run --with playwright python scripts/meeting_easter_cache_smoke.py`는 독립 로컬 HTTP 서버와 가상 API 응답으로 이전 스크립트 및 HTML을 캐시에 보관한 뒤 두 문제를 재현한다. 수동 캐시 삭제 없이 복구하고 여섯 명령을 실제 키 입력으로 켜고 끄며 DB·AI 쓰기 요청이 없음을 확인한다. 쿠키·메모 유지도 검증한다. `python -m pytest tests/test_meeting_cache.py -q` 2건으로 버전당 한 번만 정리, 다른 쿠키 보존, 비브라우저·다른 출처·미인증 응답 제외를 확인했다. 별도 프로필의 실제 Windows WebView2 패널에서도 운영 API의 로그인 세션 전달과 여섯 명령 토글을 확인했다. 기존 사용자 창의 복구 여부는 재열기 후 확인해야 한다.
 
 ## 실행
 

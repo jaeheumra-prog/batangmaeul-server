@@ -51,6 +51,16 @@ async def server_time(request: Request, call_next):
             path == "/lab" or path.startswith("/lab/")):
         if path.endswith((".js", ".css", ".html", "/")) or path in {"/meeting", "/lab"}:
             response.headers["Cache-Control"] = "no-cache"
+    # A still-fresh legacy HTML document never reaches the server, so changing
+    # its cache headers is insufficient. Its existing team-list fetch can evict
+    # that cached document once, without clearing memo storage or login cookies.
+    if (request.method == "GET" and path == "/api/v1/teams" and response.status_code == 200
+            and request.headers.get("sec-fetch-site") == "same-origin"
+            and request.cookies.get("elf_meeting_assets") != "20261217-eggs2"):
+        response.headers["Clear-Site-Data"] = '"cache"'
+        response.headers["Cache-Control"] = "no-store"
+        response.set_cookie("elf_meeting_assets", "20261217-eggs2", max_age=31536000,
+                            secure=True, httponly=True, samesite="lax")
     return response
 
 

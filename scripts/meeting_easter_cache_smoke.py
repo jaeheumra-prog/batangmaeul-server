@@ -31,12 +31,14 @@ class Handler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
-    def respond(self, data, kind="application/json", cache="no-cache"):
+    def respond(self, data, kind="application/json", cache="no-cache", headers=None):
         body = data.encode() if isinstance(data, str) else json.dumps(data).encode()
         self.send_response(200)
         self.send_header("Content-Type", kind)
         self.send_header("Cache-Control", cache)
         self.send_header("Content-Length", str(len(body)))
+        for key, value in (headers or {}).items():
+            self.send_header(key, value)
         self.end_headers()
         self.wfile.write(body)
 
@@ -51,16 +53,20 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         path = urlsplit(self.path).path
         if path == "/":
-            shell = legacy_html if phase == "legacy" else html
+            shell = legacy_html if phase in {"legacy", "cached-legacy"} else html
             if phase == "mixed":
                 shell = re.sub(r"\?v=[^\"']+", "", html)
-            self.respond(shell, "text/html; charset=utf-8")
+            self.respond(shell, "text/html; charset=utf-8",
+                         "max-age=86400" if phase == "cached-legacy" else "no-cache")
         elif path == "/plaza.js" and "?" not in self.path:
             self.respond(legacy_plaza, "application/javascript", "max-age=86400")
         elif path == "/sdk.js":
             self.respond((ROOT / ".lab/livekit-client.js").read_text(encoding="utf-8"), "application/javascript")
         elif path == "/api/v1/teams":
-            self.respond([{"team_id": 1, "my_member_id": 1, "team_name": "캐시 검사", "is_owner": False}])
+            headers = {}
+            if phase == "repair" and "qa_assets=current" not in self.headers.get("Cookie", ""):
+                headers = {"Clear-Site-Data": '"cache"', "Set-Cookie": "qa_assets=current; Path=/; HttpOnly; SameSite=Lax"}
+            self.respond([{"team_id": 1, "my_member_id": 1, "team_name": "캐시 검사", "is_owner": False}], headers=headers)
         elif path.endswith("/state"):
             self.respond({"team": {"size": 5}, "members": [{"id": 1, "slot": 0, "name": "테스트"}]})
         elif path.endswith("/meeting-features"):
@@ -111,6 +117,29 @@ try:
             notes.press("Enter")
             notes.press_sequentially(command)
             expect(page.locator(selector)).to_have_count(0)
+        # The real app also kept the HTML itself fresh in its cache. Updating
+        # asset URLs and response cache headers alone cannot reach that client.
+        context = browser.new_context()
+        page = context.new_page()
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        phase = "cached-legacy"
+        open_panel()
+        page.evaluate("localStorage.setItem('meeting-notes/1/1', 'keep my memo')")
+        phase = "fixed"
+        open_panel()
+        assert page.evaluate("typeof easterEggs") == "undefined"
+        print("REPRODUCED: fresh cached HTML still omits easter-eggs.js after the asset-URL fix")
+        phase = "repair"
+        open_panel()  # Legacy team-list fetch receives the cache-only eviction.
+        assert page.evaluate("typeof easterEggs") == "undefined"
+        expect(page.locator("#notes")).to_have_value("keep my memo")
+        phase = "fixed"
+        open_panel()  # Next panel opening downloads the current HTML.
+        page.locator("#notes").fill("grlab")
+        expect(page.locator("body.egg-wireframe")).to_have_count(1)
+        assert page.evaluate("localStorage.getItem('meeting-notes/1/1')") == "keep my memo"
+        assert any(cookie["name"] == "qa_assets" for cookie in context.cookies())
+        print("PASS: legacy HTML evicted on team fetch; next opening works; memo storage and cookies preserved")
         assert not writes, writes
         assert not errors, errors
         browser.close()
