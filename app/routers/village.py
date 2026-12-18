@@ -9,6 +9,7 @@ from app.models import Member, Team
 from app.models.village import Bulb, Schedule, Together
 from app.schemas.village import BulbInput, Focus, MemberLook, Progress, ScheduleEdit, ScheduleInput
 from app.schemas.team import MeetingLink
+from app.services.work import attend
 from app.services.village import STATE, authored_row
 
 router = APIRouter(prefix="/api/v1/teams/{team_id}", tags=["Village"])
@@ -22,6 +23,7 @@ def state(member: MyMember, db: Database, response: Response):
 
 @router.put("/members/me/seen")
 def seen(member: MyMember, db: Database):
+    attend(db, member.member_id)
     member.last_seen = func.now()
     db.commit()
     return {"ok": True}

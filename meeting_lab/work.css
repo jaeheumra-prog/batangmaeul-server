@@ -1,0 +1,21 @@
+#work-board {flex:1;min-width:0;padding:12px 6px;color:#422e25}
+#work-board nav,.work-actions,.work-meta {display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#work-board nav {border-bottom:2px dotted #c49873;padding-bottom:9px}
+#work-add {margin-left:auto}
+#work-message,#work-action-form p {color:#785029;margin:5px 0}
+#work-board h2 {margin:12px 0 6px}
+#work-board details,#work-form,#work-current:not(:empty) {border:1px solid #bf9873;border-radius:6px;background:#fff6e6;padding:8px 12px;margin:6px 0}
+#work-board summary {display:block;border:none;background:none;padding:4px 0;overflow-wrap:anywhere;font-weight:bold}
+#work-board summary::before {content:'▸ ';color:#9e7050}
+#work-board details[open]>summary::before {content:'▾ '}
+.work-meta,#work-board small {font-size:12px;color:#705544}
+#work-board p,#work-board li {overflow-wrap:anywhere}
+#work-board label {display:block;margin:6px 0}
+#work-board input[type=checkbox] {width:auto}
+#work-board dialog {width:min(360px,90%);background:#fff1dd;color:inherit;border:3px solid #845a3d;border-radius:6px}
+#work-board dialog::backdrop {background:#30202f77}
+.work-heat {display:grid;grid-template-rows:repeat(7,18px);grid-auto-flow:column;grid-auto-columns:18px;gap:3px;overflow-x:auto;padding:4px}
+.work-heat button {min-width:0;padding:0;border:1px solid #c8b89d;border-radius:3px;background:#eee4d3}
+.work-heat .attend {border:2px solid #827343}
+.work-heat .w1 {background:#bfd89a}.work-heat .w2 {background:#81b36b}.work-heat .w3 {background:#438456}.work-heat .w4 {background:#255b45}
+.work-active {color:#365e38}

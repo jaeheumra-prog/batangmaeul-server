@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.routers.work import router as work_router
 from app.database import engine
 from app.routers.village import router as village_router
 from app.routers.auth import router as auth_router
@@ -30,6 +31,7 @@ app = FastAPI(
 )
 
 
+app.include_router(work_router)
 app.include_router(village_router)
 app.include_router(auth_router)
 app.include_router(release_router)

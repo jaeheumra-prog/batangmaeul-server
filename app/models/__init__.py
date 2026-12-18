@@ -1,3 +1,4 @@
+from app.models.work import Attendance, WorkItem, WorkLog, WorkSession
 from app.models.mail import Mail
 from app.models.notice import Notice, NoticeCheck
 from app.models.parcel import Parcel

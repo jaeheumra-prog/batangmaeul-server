@@ -74,6 +74,7 @@ async function changeTeam() {
     $('settings').hidden = true;
     const team = teams.find(t => t.team_id === Number($('teams').value));
     plaza.reset(team);
+    workBoard.teamChanged();
     $('ai-hint').textContent = '';
     const state = await api(endpoint('/state'));
     if (expected !== revision) return;

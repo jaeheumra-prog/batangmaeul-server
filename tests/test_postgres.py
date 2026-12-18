@@ -24,6 +24,7 @@ def test_migration_and_db_health(test_db, monkeypatch):
     assert set(inspect(engine).get_table_names()) == {
         "alembic_version", "tblusers", "tblteams", "tblmembers", "tblstatus_types", "tblmail",
         "tblparcels", "tblnotices", "tblnotice_checks", "tblschedules", "tblbulbs", "tbltogether", "windows_release",
+        "work_items", "work_logs", "work_sessions", "work_attendance",
     }
     monkeypatch.setattr(main, "engine", engine)
     with TestClient(main.app) as client:
