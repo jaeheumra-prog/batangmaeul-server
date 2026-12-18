@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>옆집엘프 · 회의 광장</title><link rel="stylesheet" href="style.css?v=20261217-save-eggs">
-  <link rel="stylesheet" href="work.css?v=205">
+  <link rel="stylesheet" href="work.css?v=personal1">
 </head>
 <body>
   <main>
     <header><h1><img src="art/ui_menu_icon_talk.png" alt="">회의 광장</h1>
-      <button id="work-switch" hidden>작업 보드</button>
+      <button id="work-switch" hidden>작업대</button>
       <label id="village-picker" hidden>내 마을 <select id="teams"></select></label>
       <button type="button" id="minimize-panel" hidden aria-label="창 최소화" title="창 최소화">−</button>
       <button type="button" id="maximize-panel" hidden aria-label="창 최대화" title="창 최대화">□</button>
@@ -19,27 +19,19 @@
       <label>비밀번호<input id="password" type="password" required autocomplete="current-password"></label>
       <button class="primary">로그인</button>
     </form>
-    <section id="work-board" hidden aria-label="팀 작업 보드">
-      <nav><button id="work-list-tab">팀 작업</button><button id="work-map-tab">내 출석·시간</button><button id="work-add" class="primary">＋ 작업 등록</button></nav>
-      <p id="work-message" role="status"></p>
-      <section id="work-current"></section>
-      <form id="work-form" hidden>
-        <label>작업명<input name="title" maxlength="80" required></label>
-        <label>담당자<select name="assignee"></select></label>
-        <label>기한<input type="date" name="due"></label>
-        <label>완료 조건<input name="criteria" maxlength="400"></label>
-        <label><input type="checkbox" name="room"> 함께 작업할 모닥불 방</label>
-        <label hidden>모임 시각<input type="datetime-local" name="starts"></label>
-        <button class="primary">등록</button><button type="button" id="work-cancel">취소</button>
-      </form>
-      <div id="work-content"></div>
-      <dialog id="work-dialog"><form id="work-action-form">
-        <h2></h2><label>전달 내용<textarea name="note" maxlength="400" rows="3"></textarea></label>
-        <label>검토할 팀원<select name="reviewer"></select></label>
-        <label>결과물 링크<input type="url" name="link" maxlength="1000" placeholder="https://"></label>
-        <label>우편함으로 보낼 파일<input type="file" name="file"></label>
-        <p role="status"></p><button class="primary">확인</button><button type="button" id="action-cancel">취소</button>
-      </form></dialog>
+    <section id="work-board" hidden aria-label="내 체크리스트">
+      <div class="todo-calendar">
+        <div class="month-nav"><button id="prev-month" aria-label="이전 달">‹</button><h2 id="month-name"></h2><button id="next-month" aria-label="다음 달">›</button></div>
+        <div class="weekdays" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+        <div id="calendar-days" aria-label="날짜 선택"></div>
+        <button id="goto-today">오늘로</button>
+      </div>
+      <section class="todo-page" aria-labelledby="chosen-day">
+        <div class="todo-heading"><h2 id="chosen-day"></h2><span id="todo-count"></span></div>
+        <form id="add-todo"><input aria-label="새 할 일" maxlength="120" required placeholder="할 일 적기"><button class="primary">추가</button></form>
+        <p id="todo-message" role="status"></p>
+        <ul id="todo-list"></ul>
+      </section>
     </section>
     <div id="workspace" hidden>
       <section class="room">
@@ -71,5 +63,5 @@
     <div class="view-bar top"><strong id="view-name"></strong><span>· 전체 화면</span><button id="shrink">작게 보기</button><button id="exit-view" aria-label="공유 화면 닫기">×</button></div>
     <div class="view-bar bottom"><span id="speaker"></span><button id="view-audio">마이크</button><button id="view-leave" class="leave">나가기</button></div>
   </section>
-  <script src="sdk.js?v=2.26.3"></script><script src="sky.js?v=20261217-save-eggs"></script><script src="easter-eggs.js?v=20261217-save-eggs"></script><script src="plaza.js?v=20261217-save-eggs"></script><script src="work.js?v=205"></script><script src="meeting.js?v=205"></script>
+  <script src="sdk.js?v=2.26.3"></script><script src="sky.js?v=20261217-save-eggs"></script><script src="easter-eggs.js?v=20261217-save-eggs"></script><script src="plaza.js?v=20261217-save-eggs"></script><script src="work.js?v=personal1"></script><script src="meeting.js?v=personal1"></script>
 </body></html>

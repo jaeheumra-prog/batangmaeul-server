@@ -43,6 +43,7 @@ class WorkLog(Base):
     task: Mapped[int] = mapped_column(ForeignKey("work_items.id"), index=True)
     author: Mapped[int] = mapped_column(ForeignKey("tblmembers.member_id"))
     note: Mapped[str] = mapped_column(String(650))
+    note_state: Mapped[str | None] = mapped_column(String(12))
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 

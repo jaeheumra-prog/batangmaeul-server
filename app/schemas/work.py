@@ -18,8 +18,9 @@ class NewWork(BaseModel):
 
 class WorkAction(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
-    action: Literal["start", "stop", "help", "review", "return", "done", "note"]
+    action: Literal["start", "stop", "help", "review", "return", "done", "cancel", "note", "note_done", "note_cancel"]
     version: int
+    log_id: int | None = None
     note: str = Field(default="", max_length=400)
     reviewer: int | None = None
     link: HttpUrl | None = Field(default=None, max_length=1000)

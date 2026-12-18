@@ -9,3 +9,4 @@ from app.models.release import WindowsRelease
 from app.models.village import Bulb, Schedule, Together
 
 __all__ = ["Notice", "NoticeCheck", "Parcel", "Mail", "StatusType", "Member", "Team", "User"]
+from app.models.checklist import PersonalTodo

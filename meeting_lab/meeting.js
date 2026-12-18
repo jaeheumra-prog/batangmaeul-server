@@ -73,8 +73,9 @@ async function changeTeam() {
     $('notes').value = $('notice').value = $('result').textContent = '';
     $('settings').hidden = true;
     const team = teams.find(t => t.team_id === Number($('teams').value));
-    plaza.reset(team);
     workBoard.teamChanged();
+    if (workBoard.workOnly) return;
+    plaza.reset(team);
     $('ai-hint').textContent = '';
     const state = await api(endpoint('/state'));
     if (expected !== revision) return;
@@ -100,6 +101,12 @@ async function changeTeam() {
     }
 }
 async function showWorkspace() {
+    if (workBoard.workOnly) {
+        await api('/api/v1/users/me');
+        $('login').hidden = true;
+        workBoard.teamChanged();
+        return;
+    }
     teams = await api('/api/v1/teams');
     if (!teams.length) throw Error('옆집엘프에서 마을을 만들거나 참가하세요.');
     $('teams').replaceChildren(...teams.map(t => new Option(t.team_name, t.team_id)));

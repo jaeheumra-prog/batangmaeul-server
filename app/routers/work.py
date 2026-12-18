@@ -26,9 +26,11 @@ def board(member: MyMember, db: Database, response: Response):
     response.headers["Cache-Control"] = "private, no-store"
     team = member.team_id
     now = datetime.now(timezone.utc)
-    items = db.scalars(select(WorkItem).where(WorkItem.team_id == team).order_by(WorkItem.id.desc())).all()
-    scope = select(WorkItem.id).where(WorkItem.team_id == team)
-    logs = db.scalars(select(WorkLog).where(WorkLog.task.in_(scope)).order_by(WorkLog.id.desc()).limit(100))
+    visible = (WorkItem.team_id == team, WorkItem.phase != "cancelled")
+    items = db.scalars(select(WorkItem).where(*visible).order_by(WorkItem.id.desc())).all()
+    scope = select(WorkItem.id).where(*visible)
+    logs = db.scalars(select(WorkLog).where(WorkLog.task.in_(scope), WorkLog.note_state.is_distinct_from("cancelled"))
+                      .order_by(WorkLog.id.desc()).limit(100))
     since = datetime.combine(now.astimezone(work.KST).date()-timedelta(days=90), datetime.min.time(), work.KST)
     active = db.scalars(select(WorkSession).where(WorkSession.task.in_(scope), WorkSession.ended.is_(None),
                                                    WorkSession.started > now-work.LIMIT))
@@ -49,6 +51,6 @@ def board(member: MyMember, db: Database, response: Response):
             per_task[s.task] = per_task.get(s.task, 0) + seconds
             at = until
     attendance = db.scalars(select(Attendance.day).where(Attendance.member_id == member.member_id, Attendance.day >= since.date()))
-    return dict(now=now, me=member.member_id, items=[work.serialize(t) for t in items],
+    return dict(now=now, me=member.member_id, supports_work_actions=True, items=[work.serialize(t) for t in items],
                 active=[work.serialize(s) for s in active], days=days, breakdown=breakdown, attendance=list(attendance), logs=[work.serialize(log) for log in logs],
                 members=[dict(id=m.member_id, name=m.member_name) for m in db.scalars(select(Member).where(Member.team_id == team))])
